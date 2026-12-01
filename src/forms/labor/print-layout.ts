@@ -4,7 +4,7 @@ export const LABOR_PRINT_TEXT = [
     "key": "profile.name",
     "x": 76,
     "y": 107.6,
-    "width": 175
+    "width": 83
   },
   {
     "key": "profile.idNo",
@@ -80,37 +80,37 @@ export const LABOR_PRINT_TEXT = [
   },
   {
     "key": "labor.previousStartY",
-    "x": 96.925,
+    "x": 96.942,
     "y": 209.0,
     "width": 18.343
   },
   {
     "key": "labor.previousStartM",
-    "x": 126.515,
+    "x": 126.532,
     "y": 209.0,
     "width": 18.343
   },
   {
     "key": "labor.previousEndY",
-    "x": 214.201,
+    "x": 214.218,
     "y": 209.0,
     "width": 18.343
   },
   {
     "key": "labor.previousEndM",
-    "x": 243.791,
+    "x": 243.808,
     "y": 209.0,
     "width": 12.229
   },
   {
     "key": "labor.previousYears",
-    "x": 285.988,
+    "x": 286.005,
     "y": 209.0,
     "width": 18.343
   },
   {
     "key": "labor.previousMonths",
-    "x": 315.578,
+    "x": 315.595,
     "y": 209.0,
     "width": 12.229
   },
@@ -122,43 +122,43 @@ export const LABOR_PRINT_TEXT = [
   },
   {
     "key": "labor.currentStartY",
-    "x": 96.925,
+    "x": 96.942,
     "y": 237.6,
     "width": 18.343
   },
   {
     "key": "labor.currentStartM",
-    "x": 126.515,
+    "x": 126.532,
     "y": 237.6,
     "width": 18.343
   },
   {
     "key": "labor.currentEndY",
-    "x": 214.201,
+    "x": 214.218,
     "y": 237.6,
     "width": 18.343
   },
   {
     "key": "labor.currentEndM",
-    "x": 243.791,
+    "x": 243.808,
     "y": 237.6,
     "width": 12.229
   },
   {
     "key": "labor.currentYears",
-    "x": 285.988,
+    "x": 286.005,
     "y": 237.6,
     "width": 18.343
   },
   {
     "key": "labor.currentMonths",
-    "x": 315.578,
+    "x": 315.595,
     "y": 237.6,
     "width": 12.229
   },
   {
     "key": "labor.shiftOther",
-    "x": 288.117,
+    "x": 291.176,
     "y": 251.9,
     "width": 122.28
   },
@@ -170,7 +170,7 @@ export const LABOR_PRINT_TEXT = [
   },
   {
     "key": "labor.hours6m",
-    "x": 186.217,
+    "x": 189.276,
     "y": 280.5,
     "width": 18.343
   },
@@ -200,79 +200,79 @@ export const LABOR_PRINT_TEXT = [
   },
   {
     "key": "labor.smokeAmount",
-    "x": 281.621,
+    "x": 272.86,
     "y": 470.3,
     "width": 18.343
   },
   {
     "key": "labor.smokeYears",
-    "x": 352.432,
+    "x": 343.671,
     "y": 470.3,
     "width": 18.343
   },
   {
     "key": "labor.smokeQuitY",
-    "x": 242.01,
+    "x": 216.61,
     "y": 484.6,
     "width": 18.343
   },
   {
     "key": "labor.smokeQuitM",
-    "x": 271.6,
+    "x": 246.2,
     "y": 484.6,
     "width": 18.343
   },
   {
     "key": "labor.betelAmount",
-    "x": 291.905,
+    "x": 272.86,
     "y": 513.2,
     "width": 24.456
   },
   {
     "key": "labor.betelYears",
-    "x": 357.579,
+    "x": 338.534,
     "y": 513.2,
     "width": 18.343
   },
   {
     "key": "labor.betelQuitY",
-    "x": 242.01,
+    "x": 216.61,
     "y": 527.5,
     "width": 24.456
   },
   {
     "key": "labor.betelQuitM",
-    "x": 277.713,
+    "x": 252.313,
     "y": 527.5,
     "width": 24.456
   },
   {
     "key": "labor.drinkAmount",
-    "x": 281.621,
+    "x": 272.86,
     "y": 556.1,
     "width": 18.343
   },
   {
     "key": "labor.drinkType",
-    "x": 352.432,
+    "x": 343.671,
     "y": 556.1,
     "width": 18.343
   },
   {
     "key": "labor.drinkBottles",
-    "x": 411.992,
+    "x": 403.231,
     "y": 556.1,
     "width": 12.229
   },
   {
     "key": "labor.drinkQuitY",
-    "x": 242.01,
+    "x": 216.61,
     "y": 570.4,
     "width": 24.456
   },
   {
     "key": "labor.drinkQuitM",
-    "x": 277.713,
+    "x": 252.313,
     "y": 570.4,
     "width": 24.456
   },
@@ -317,37 +317,37 @@ export const LABOR_PRINT_CHECKS = [
   {
     "key": "labor.shift",
     "value": "Y",
-    "x": 99.508,
+    "x": 102.567,
     "y": 251.9
   },
   {
     "key": "labor.shiftType",
     "value": "two",
-    "x": 123.022,
+    "x": 126.081,
     "y": 251.9
   },
   {
     "key": "labor.shiftType",
     "value": "three",
-    "x": 166.466,
+    "x": 169.525,
     "y": 251.9
   },
   {
     "key": "labor.shiftType",
     "value": "four",
-    "x": 209.909,
+    "x": 212.968,
     "y": 251.9
   },
   {
     "key": "labor.shiftType",
     "value": "other",
-    "x": 253.352,
+    "x": 256.411,
     "y": 251.9
   },
   {
     "key": "labor.shift",
     "value": "N",
-    "x": 419.073,
+    "x": 422.132,
     "y": 251.9
   },
   {
@@ -503,7 +503,7 @@ export const LABOR_PRINT_CHECKS = [
   {
     "key": "labor.smoke",
     "value": "daily",
-    "x": 143.761,
+    "x": 135.0,
     "y": 470.3
   },
   {
@@ -515,7 +515,7 @@ export const LABOR_PRINT_CHECKS = [
   {
     "key": "labor.smoke",
     "value": "quit",
-    "x": 160.4,
+    "x": 135.0,
     "y": 484.6
   },
   {
@@ -527,7 +527,7 @@ export const LABOR_PRINT_CHECKS = [
   {
     "key": "labor.betel",
     "value": "daily",
-    "x": 154.045,
+    "x": 135.0,
     "y": 513.2
   },
   {
@@ -539,7 +539,7 @@ export const LABOR_PRINT_CHECKS = [
   {
     "key": "labor.betel",
     "value": "quit",
-    "x": 160.4,
+    "x": 135.0,
     "y": 527.5
   },
   {
@@ -551,7 +551,7 @@ export const LABOR_PRINT_CHECKS = [
   {
     "key": "labor.drink",
     "value": "daily",
-    "x": 143.761,
+    "x": 135.0,
     "y": 556.1
   },
   {
@@ -563,7 +563,7 @@ export const LABOR_PRINT_CHECKS = [
   {
     "key": "labor.drink",
     "value": "quit",
-    "x": 160.4,
+    "x": 135.0,
     "y": 570.4
   },
   {

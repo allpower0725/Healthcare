@@ -26,7 +26,11 @@
 .labor-print-template, .labor-print-values { position: absolute; inset: 0; width: 100%; height: 100%; }
 .labor-print-values { font-family: "PMingLiU", "新細明體", "MingLiU", serif; fill: #000; }
 .labor-print-watermark { position: absolute; top: 50%; left: 50%; width: 140mm; height: auto; transform: translate(-50%, -50%); opacity: .3; }
-.labor-print-hospital { font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
+.labor-print-heading {
+  font-family: "MingLiU", "PMingLiU", "Songti TC", "Noto Serif CJK TC", "Noto Serif TC", serif;
+  font-weight: 400;
+  fill: #0a0a0a;
+}
 .labor-upload-signature { position: absolute; object-fit: contain; }
 
 .ps-title {

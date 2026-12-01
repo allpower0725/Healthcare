@@ -56,7 +56,7 @@ def bind_checks(y, key, values):
         if isinstance(value,tuple): check_key,value=value
         else: check_key=key
         checks.append(dict(key=check_key, value=value, x=round(c['origin'][0],3), y=y))
-texts.append(dict(key='profile.name',x=112,y=125.6,width=175))
+texts.append(dict(key='profile.name',x=112,y=125.6,width=83))
 bind_checks(139.9,'profile.sex',['M','F'])
 bind_blanks(154.2,['profile.idNo'])
 for y,prefix in [(168.5,'profile.birth'),(182.8,'labor.hired'),(197.1,'labor.exam')]:
@@ -93,13 +93,19 @@ svg_ns = '{http://www.w3.org/2000/svg}'
 right_column_rows = (182.8, 197.1, 211.4)
 job_rows = (255.6, 269.9)
 job_date_start = 192.379
+job_label_x = 82.317 - 36  # 「曾經從事」「目前從事」及「過去1個月」的正文起點。
+job_continuation_starts = {284.2: 79.258, 312.8: 79.258}
 disease_detail_row = 429.8
 other_disease_start = next(check['x'] for check in checks
                            if check['key'] == 'labor.diseases' and check['value'] == 'other')
 sleep_row = 618.0
 line_height = 14.3
 widen_factor = 5
-note_starts = {738.3: 100.15, 781.2: 96.4}
+habit_right_x = 135
+habit_right_starts = {check['y']: check['x'] for check in checks
+                      if check['value'] in ('daily', 'quit')}
+note_body_x = 84.484  # 項次後的正文起點，換行時使用相同縮排。
+note_starts = {738.3: 100.15, 752.6: 70.9, 766.9: 70.9, 781.2: 96.4}
 # PDF 的字元框與 SVG 的字形原點可能相差幾個千分點。
 edge_tolerance = .01
 wider_keys = {
@@ -114,8 +120,6 @@ for field in texts:
 
 def layout_position(x, y):
     row = round(y, 1)
-    if row == 56.4:
-        return x + 26.1, y  # 286 pt 寬的原標題移到 596 pt 頁面的中間
     if row in right_column_rows:
         return x - 36 + 255, y - 18 - 57.2
 
@@ -125,16 +129,20 @@ def layout_position(x, y):
         added_lines -= 1  # 合併睡眠題前的空白列。
     new_y = y - 18 - (42.9 if row > 211.4 else 0) + line_height * added_lines
     if row in job_rows and x >= job_date_start - edge_tolerance:
-        return x - job_date_start + 46.3, new_y + line_height
+        return x - job_date_start + job_label_x, new_y + line_height
 
     line_start = 0
     new_x = x - 36
+    if row in job_continuation_starts:
+        new_x = x - job_continuation_starts[row] + job_label_x
     if row == disease_detail_row and x >= other_disease_start - edge_tolerance:
         line_start = other_disease_start
         new_x = x - line_start + 37.15
         new_y += line_height
+    if row in habit_right_starts and x >= habit_right_starts[row] - edge_tolerance:
+        new_x = x - habit_right_starts[row] + habit_right_x
     if row in note_starts and x >= note_starts[row] - edge_tolerance:
-        new_x -= note_starts[row] - 84.484  # 文字接在頓號後。
+        new_x += note_body_x - note_starts[row]
     extra = sum((widen_factor - 1) * blank['width'] for blank in wider_rows.get(row, [])
                 if blank['x'] >= line_start and x >= blank['x'] + blank['width'] - edge_tolerance)
     return new_x + extra, new_y
@@ -168,10 +176,10 @@ svg[:] = [defs]
 for glyph in glyphs:
     matrix, x, y = glyph_position(glyph)
     row = round(y, 1)
-    if 56.4 < row < 111:
-        continue  # 院名原先佔用的空白行
+    if row < 111:
+        continue  # 列印元件會繪製新的主標題與院名副標。
     if row == 602.7 or (row == sleep_row and x >= 82.3):
-        continue  # 睡眠題保留原編號，粗體題文與原底線改為一般字重及新底線。
+        continue  # 睡眠題保留原編號，題文與底線重新繪製。
     if row in job_rows and 184.9 <= x < job_date_start - edge_tolerance:
         continue  # 日期改到下一行，不印原先的逗號。
     if glyph.get('data-text') == '_' and any(
@@ -191,7 +199,7 @@ for glyph in glyphs:
 sleep_label_x, sleep_y = layout_position(82.317, 617.95938)
 sleep_suffix_x, _ = layout_position(342.315, 617.95938)
 sleep_font = {'font-family': 'Microsoft JhengHei, PingFang TC, Noto Sans CJK TC, sans-serif',
-              'font-size': '11', 'font-weight': '400'}
+              'font-size': '11', 'font-weight': '700'}
 ET.SubElement(svg, svg_ns + 'text', {
     **sleep_font, 'x': f'{sleep_label_x:.3f}', 'y': f'{sleep_y:.3f}',
     'textLength': '227', 'lengthAdjust': 'spacingAndGlyphs',

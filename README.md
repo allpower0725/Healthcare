@@ -69,7 +69,7 @@
 
 ## 勞工健檢列印底稿
 
-`public/forms/labor-template.svg` 由本機原 PDF 的字型輪廓重排成一頁 A4。主標題與下方的院名副標皆置中，院徽使用頁面中央的浮水印，基本資料第 5～7 項放在右欄。`src/forms/labor/print-layout.ts` 同步產生 48 個填入欄位與 70 個勾選框的套印座標。已簽署的自費資料上傳同意書仍獨立列印於第二頁。
+`public/forms/labor-template.svg` 由本機原 PDF 的字型輪廓重排成一頁 A4。列印元件以明體置中呈現主標題與院名副標，並在院名兩側加上細線。院徽使用頁面中央的浮水印，基本資料第 5～7 項放在右欄。`src/forms/labor/print-layout.ts` 同步產生 48 個填入欄位與 70 個勾選框的套印座標。已簽署的自費資料上傳同意書仍獨立列印於第二頁。
 
 需更新原稿時，先備妥 `預防保健表單電子檔/勞工健康檢查.pdf`，在 Python 環境安裝 `PyMuPDF==1.26.7`，從專案根目錄執行 `python scripts/generate-labor-template.py`，再檢查列印對位。原 PDF 與暫存資料不納入 Git，產生的 SVG 與座標檔需一併提交。
 

@@ -84,7 +84,7 @@ describe('勞工健康檢查欄位', () => {
     expect(errors({ 'labor.diseases': ['cancer'] })).toHaveProperty('labor.cancerDetail');
     expect(errors({ 'labor.symptoms': ['other'] })).toHaveProperty('labor.symptomOther');
   });
-  it('填寫順序依使用者調整，但紙本維持原 PDF；email 不新增到紙本', () => {
+  it('填寫順序依使用者調整，勞工健檢紀錄印成一頁且不含 email', () => {
     function Preview() {
       const form = useFormState(laborDef, { ...laborPublicSample(), 'labor.currentHas': 'Y', 'labor.previousHas': 'Y' }, { rules: laborDef.publicRules });
       return <FormContext.Provider value={form.ctx}><LaborPublic prefilled={false} /></FormContext.Provider>;

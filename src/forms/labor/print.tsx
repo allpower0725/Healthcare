@@ -1,13 +1,16 @@
 import type { PrintData } from '@/components/forms/print-kit';
+import { HOSPITAL_NAME } from '@/lib/forms/hospital';
 import { LABOR_PRINT_CHECKS, LABOR_PRINT_TEXT } from './print-layout';
 import { LaborUploadPrint } from './upload-print';
 
-/** 原 PDF 轉為字型輪廓向量底稿，逐欄依原始座標套印。 */
+/** 依 A4 向量底稿的重排座標套印。 */
 export function LaborPrint({ data }: { data: PrintData }) {
   return <div className="ps ps--labor">
     <section className="ps-page" aria-label="勞工一般體格及健康檢查紀錄">
-      <img className="labor-print-template" src="/forms/labor-template.svg" alt="勞工一般體格及健康檢查紀錄原樣表格" />
+      <img className="labor-print-watermark" src="/brand/hospital-mark.svg" alt="" />
+      <img className="labor-print-template" src="/forms/labor-template.svg" alt="勞工一般體格及健康檢查紀錄表格" />
       <svg className="labor-print-values" viewBox="0 0 596 842" xmlns="http://www.w3.org/2000/svg" aria-label="填寫內容">
+        <text className="labor-print-hospital" x="298" y="76" textAnchor="middle" fontSize="13">{HOSPITAL_NAME}</text>
         {LABOR_PRINT_TEXT.map(({ key, x, y, width }) => {
           const value = data[key];
           if (typeof value !== 'string' || !value) return null;

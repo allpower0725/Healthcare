@@ -17,7 +17,6 @@ assert removed == 4, f'Expected four edges of the red guide rectangle, got {remo
 out = pathlib.Path('public/forms/labor-template.svg')
 ET.register_namespace('', 'http://www.w3.org/2000/svg')
 ET.register_namespace('xlink', 'http://www.w3.org/1999/xlink')
-ET.ElementTree(svg).write(out, encoding='utf-8', xml_declaration=True)
 spans = []
 for block in page.get_text('dict')['blocks']:
     for line in block.get('lines', []):
@@ -88,7 +87,136 @@ bind_checks(663.8,'labor.symptoms',['cough','sputum','breath','chest','palpitati
 bind_checks(678.1,'labor.symptoms',['constipation','diarrhea','bloodyStool','upperBack','lowerBack','numbness','joint','urinary','frequency'])
 bind_checks(692.4,'labor.symptoms',['weakness','weightLoss','other','none'])
 bind_blanks(692.4,['labor.symptomOther'])
-ts = '// 依原 PDF 字元座標產生（單位 pt，原稿 596×842）；填寫 UI 排序不影響紙本。\n'
+
+# 同一套座標變換同時移動底稿字形、底線及套印值，避免重排後錯位。
+svg_ns = '{http://www.w3.org/2000/svg}'
+right_column_rows = (182.8, 197.1, 211.4)
+job_rows = (255.6, 269.9)
+job_date_start = 192.379
+disease_detail_row = 429.8
+other_disease_start = next(check['x'] for check in checks
+                           if check['key'] == 'labor.diseases' and check['value'] == 'other')
+sleep_row = 618.0
+line_height = 14.3
+widen_factor = 5
+note_starts = {738.3: 100.15, 781.2: 96.4}
+# PDF 的字元框與 SVG 的字形原點可能相差幾個千分點。
+edge_tolerance = .01
+wider_keys = {
+    'labor.previousTitle', 'labor.currentTitle', 'labor.shiftOther',
+    'labor.cancerDetail', 'labor.fractureDetail', 'labor.surgeryDetail', 'labor.otherDetail',
+    'labor.symptomOther',
+}
+wider_rows = {}
+for field in texts:
+    if field['key'] in wider_keys:
+        wider_rows.setdefault(field['y'], []).append(field.copy())
+
+def layout_position(x, y):
+    row = round(y, 1)
+    if row == 56.4:
+        return x + 26.1, y  # 286 pt 寬的原標題移到 596 pt 頁面的中間
+    if row in right_column_rows:
+        return x - 36 + 255, y - 18 - 57.2
+
+    # 工作日期各另起一行，其他慢性病與以上皆無移至病史的下一行。
+    added_lines = sum(row > previous for previous in (*job_rows, disease_detail_row))
+    if row >= sleep_row:
+        added_lines -= 1  # 合併睡眠題前的空白列。
+    new_y = y - 18 - (42.9 if row > 211.4 else 0) + line_height * added_lines
+    if row in job_rows and x >= job_date_start - edge_tolerance:
+        return x - job_date_start + 46.3, new_y + line_height
+
+    line_start = 0
+    new_x = x - 36
+    if row == disease_detail_row and x >= other_disease_start - edge_tolerance:
+        line_start = other_disease_start
+        new_x = x - line_start + 37.15
+        new_y += line_height
+    if row in note_starts and x >= note_starts[row] - edge_tolerance:
+        new_x -= note_starts[row] - 84.484  # 文字接在頓號後。
+    extra = sum((widen_factor - 1) * blank['width'] for blank in wider_rows.get(row, [])
+                if blank['x'] >= line_start and x >= blank['x'] + blank['width'] - edge_tolerance)
+    return new_x + extra, new_y
+
+def glyph_position(glyph):
+    transform = glyph.attrib['transform']
+    assert transform.startswith('matrix(') and transform.endswith(')'), transform
+    a, b, c, d, x, y = transform[7:-1].split(',')
+    return (a, b, c, d), float(x), float(y)
+
+def move_glyph(glyph, matrix, x, y):
+    glyph.set('transform', f'matrix({",".join(matrix)},{x:.4f},{y:.4f})')
+
+# 去掉原標誌圖片與白色底層，讓院徽浮水印可以畫在文字的正下方。
+# 原 PDF 的裁切框以舊的欄位邊界為準，重排後移除該裁切。
+defs, background, logo, *content = list(svg)
+assert background.get('fill') == '#ffffff'
+assert any(element.tag == svg_ns + 'image' for element in logo.iter())
+glyphs = []
+for element in content:
+    if element.tag != svg_ns + 'g':
+        glyphs.append(element)
+    elif element.get('clip-path') == 'url(#clip_4)':
+        glyphs.extend(element)
+    else:
+        # 兩條原工作名稱底線在這個裁切群組內，改用重排後的長底線。
+        assert element.get('clip-path') == 'url(#clip_9)' and len(element) == 2
+
+one = next(glyph for glyph in glyphs if glyph.get('data-text') == '一')
+svg[:] = [defs]
+for glyph in glyphs:
+    matrix, x, y = glyph_position(glyph)
+    row = round(y, 1)
+    if 56.4 < row < 111:
+        continue  # 院名原先佔用的空白行
+    if row == 602.7 or (row == sleep_row and x >= 82.3):
+        continue  # 睡眠題保留原編號，粗體題文與原底線改為一般字重及新底線。
+    if row in job_rows and 184.9 <= x < job_date_start - edge_tolerance:
+        continue  # 日期改到下一行，不印原先的逗號。
+    if glyph.get('data-text') == '_' and any(
+        blank['x'] - edge_tolerance <= x < blank['x'] + blank['width'] - edge_tolerance
+        for blank in wider_rows.get(row, [])
+    ):
+        continue
+    if row == 111 and glyph.get('data-text') == '1':
+        glyph = ET.Element(one.tag, one.attrib)
+        matrix = ('12', '0', '0', '-12')
+    elif row == 111 and glyph.get('data-text') == '、':
+        x += 5.3
+    new_x, new_y = layout_position(x, y)
+    move_glyph(glyph, matrix, new_x, new_y)
+    svg.append(glyph)
+
+sleep_label_x, sleep_y = layout_position(82.317, 617.95938)
+sleep_suffix_x, _ = layout_position(342.315, 617.95938)
+sleep_font = {'font-family': 'Microsoft JhengHei, PingFang TC, Noto Sans CJK TC, sans-serif',
+              'font-size': '11', 'font-weight': '400'}
+ET.SubElement(svg, svg_ns + 'text', {
+    **sleep_font, 'x': f'{sleep_label_x:.3f}', 'y': f'{sleep_y:.3f}',
+    'textLength': '227', 'lengthAdjust': 'spacingAndGlyphs',
+}).text = '請問您於工作日期間，平均每天睡眠時間為：'
+ET.SubElement(svg, svg_ns + 'text', {
+    **sleep_font, 'x': f'{sleep_suffix_x:.3f}', 'y': f'{sleep_y:.3f}',
+}).text = '小時。'
+
+for field in texts:
+    x, y = layout_position(field['x'], field['y'])
+    field.update(x=round(x, 3), y=round(y, 3))
+    if field['key'] in wider_keys:
+        field['width'] = round(field['width'] * widen_factor, 3)
+    if field['key'] in wider_keys or field['key'] in ('profile.name', 'labor.sleep'):
+        ET.SubElement(svg, svg_ns + 'line', {
+            'x1': str(field['x']), 'x2': str(round(field['x'] + field['width'], 3)),
+            'y1': str(round(field['y'] + 1.25, 3)), 'y2': str(round(field['y'] + 1.25, 3)),
+            'stroke': '#000000', 'stroke-width': '.65',
+        })
+for check in checks:
+    x, y = layout_position(check['x'], check['y'])
+    check.update(x=round(x, 3), y=round(y, 3))
+
+ET.ElementTree(svg).write(out, encoding='utf-8', xml_declaration=True)
+ts = '// 依原 PDF 字元座標重排（單位 pt，原稿 596×842）；與 labor-template.svg 同步產生。\n'
 ts += 'export const LABOR_PRINT_TEXT = '+json.dumps(texts,ensure_ascii=False,indent=2)+' as const;\n'
 ts += 'export const LABOR_PRINT_CHECKS = '+json.dumps(checks,ensure_ascii=False,indent=2)+' as const;\n'
 pathlib.Path('src/forms/labor/print-layout.ts').write_text(ts,encoding='utf-8')

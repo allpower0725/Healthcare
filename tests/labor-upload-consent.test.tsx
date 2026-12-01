@@ -77,8 +77,9 @@ describe('勞工自費資料上傳同意', () => {
     const print = (values: Record<string, string | string[]>) => renderToStaticMarkup(<LaborPrint data={values} />);
     const html = print({ ...agreed(), 'labor.uploadHasRepresentative': 'Y', 'labor.uploadRepresentativeName': '代理人', 'labor.uploadRepresentativeSignature': SIGNATURE, 'labor.uploadCloud': '1' });
     expect(html.match(/class="ps-page"/g)).toHaveLength(2);
-    expect(html.match(/烏日澄清醫院/g)).toHaveLength(2);
     expect(html).toContain('/forms/labor-upload-template.svg');
+    const consent = html.slice(html.lastIndexOf('<section'));
+    expect(consent.match(/烏日澄清醫院/g)).toHaveLength(2);
     expect(html).toContain('立同意書人簽名');
     expect(html).toContain('法定代理人簽名');
     expect(html).not.toContain('labor@example.com');

@@ -106,7 +106,7 @@ Vercel Hobby 的 Runtime Logs 只保留一小時，不能作為隔日追查的�
 | C07 | 前台未取得有效權杖，沒有 Google assessment |
 | S01／S02／S03 | 伺服器必要設定（含預約憑證設定）／輸入權杖／Google 判定權杖無效 |
 | S04／S05 | 動作／網域不符 |
-| S06／S07 | 簽發時間錯誤／過期 |
+| S06／S07 | 舊版紀錄中的本地簽發時間錯誤／過期 |
 | S08／S09 | 分數格式錯誤／分數低於門檻 |
 | S10／S11／S12／S13 | HTTP／評估逾時／JSON／其他評估異常 |
 | OK | 全部驗證通過；不代表後續問卷已成功存檔 |
@@ -122,12 +122,12 @@ WHERE id = '00000000-0000-4000-8000-000000000000'
   AND occurred_at >= now() - interval '30 days';
 ```
 
-分數為 1.0 仍拒絕時，核對同一筆的 `code`、`tokenValid`、`actionMatches`、`hostnameAllowed` 與 `tokenAgeMs`；`source=client` 的失敗不會出現在 Google 統計。調低門檻後成功，也可能同時包含重整、重新部署與新的權杖，不能只用兩次不同評估定因。
+分數為 1.0 仍拒絕時，核對同一筆的 `code`、`tokenValid`、`invalidReason`、`actionMatches` 與 `hostnameAllowed`。`source=client` 的失敗不會出現在 Google 統計。調低門檻後成功，也可能同時包含重整、重新部署與新的權杖，不能只用兩次不同評估定因。
 
-- `score_below_threshold`：token、動作、網域及時效通過，但 `score` 低於 `minScore`。可搭配白名單化的 `riskReasons` 判斷 Google 回覆的原因；不能只憑此結果認定使用者是機器人。
-- `token_invalid`：Google 判定 token 無效；`invalidReason` 可識別 `DUPE`、`EXPIRED` 等原因。
+- `score_below_threshold` 代表 Google 已確認權杖有效，動作與網域也吻合，但 `score` 低於 `minScore`。可搭配 `riskReasons` 解讀 Google 的評估。
+- `token_invalid` 代表 Google 判定權杖無效。`invalidReason` 可識別 `DUPE`、`EXPIRED` 等原因。系統直接採用 Google 的有效性判定，不再讀取 `createTime` 或計算權杖年齡。
 - `action_mismatch`、`hostname_mismatch`：動作或網域未通過，日誌只記錄是否匹配，不輸出外部傳入的原始字串。
-- `token_time_invalid`、`token_expired`：簽發時間格式、時差或有效期間未通過，有限數值的 `tokenAgeMs` 可供核對。
+- `token_time_invalid`、`token_expired` 和 `tokenAgeMs` 只用來解讀舊版紀錄中的本地時間檢查。
 - `score_invalid`、`configuration_missing`、`token_missing_or_invalid`、`http_error`、`request_timeout`、`response_invalid`、`assessment_error`：分別指出分數格式、環境設定、送入 token、HTTP、逾時、JSON 或其他服務異常。HTTP 異常只保留狀態碼，不輸出回應全文。
 
 日誌不含證件號、生日、姓名、IP、金鑰、完整 token 或 assessment 原始回應；持久紀錄只寫入診斷表、不寫入問卷。外部原因代碼只接受固定白名單。診斷版本須部署後才會記錄新操作，不能回溯還原未保存的歷史評估。

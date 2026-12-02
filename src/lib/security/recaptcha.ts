@@ -8,11 +8,11 @@ type Settings = { siteKey: string; projectId: string; apiKey: string; hostnames:
 type VerificationFailure = { ok: false; reason: CaptchaFailure; reference: string; diagnosticRecorded: boolean };
 export type VerificationResult = { ok: true } | VerificationFailure;
 type DiagnosticCode = 'configuration_missing' | 'token_missing_or_invalid' | 'token_invalid' | 'action_mismatch'
-  | 'hostname_mismatch' | 'token_time_invalid' | 'token_expired' | 'score_invalid' | 'score_below_threshold'
+  | 'hostname_mismatch' | 'score_invalid' | 'score_below_threshold'
   | 'http_error' | 'request_timeout' | 'response_invalid' | 'assessment_error';
 type DiagnosticDetails = {
   score?: number; minScore?: number; tokenValid?: boolean; invalidReason?: string;
-  tokenAgeMs?: number; actionMatches?: boolean; hostnameAllowed?: boolean; httpStatus?: number; riskReasons?: string[];
+  actionMatches?: boolean; hostnameAllowed?: boolean; httpStatus?: number; riskReasons?: string[];
 };
 const INVALID_REASONS = new Set(['INVALID_REASON_UNSPECIFIED', 'UNKNOWN_INVALID_REASON', 'MALFORMED', 'EXPIRED', 'DUPE', 'MISSING', 'BROWSER_ERROR']);
 const RISK_REASONS = new Set(['CLASSIFICATION_REASON_UNSPECIFIED', 'AUTOMATION', 'UNEXPECTED_ENVIRONMENT', 'TOO_MUCH_TRAFFIC',
@@ -58,8 +58,8 @@ export function getPublicCaptchaConfig(): PublicCaptchaConfig {
   const config = settings();
   return config ? { mode: 'required', siteKey: config.siteKey } : { mode: 'unavailable', siteKey: '' };
 }
-/** 每次異動皆建立新 assessment；Google 負責單次使用與重複 token 拒絕。 */
-export async function verifyRecaptcha(action: PublicCaptchaAction, token: unknown, now = new Date()): Promise<VerificationResult> {
+/** 每次異動皆建立新 assessment，由 Google 判定權杖有效性、過期與重複使用。 */
+export async function verifyRecaptcha(action: PublicCaptchaAction, token: unknown): Promise<VerificationResult> {
   if (developmentBypass()) return { ok: true };
   // 前台診斷回報永遠拒絕，不會送往 Google 或進入表單資料寫入。
   if (isClientReport(token)) return rejected(action, 'verification_unavailable', token.clientFailure, {}, token.referenceId);
@@ -76,28 +76,24 @@ export async function verifyRecaptcha(action: PublicCaptchaAction, token: unknow
     const assessment = await response.json();
     const properties = assessment?.tokenProperties;
     const score = assessment?.riskAnalysis?.score;
-    const createdAt = typeof properties?.createTime === 'string' ? Date.parse(properties.createTime) : NaN;
-    const age = now.getTime() - createdAt;
     if (properties?.valid !== true || properties.action !== action || typeof properties.hostname !== 'string'
-      || !config.hostnames.includes(properties.hostname.toLowerCase()) || !Number.isFinite(age) || age < -30000 || age > 120000
+      || !config.hostnames.includes(properties.hostname.toLowerCase())
       || typeof score !== 'number' || !Number.isFinite(score) || score < config.minScore || score > 1) {
       const actionMatches = properties?.action === action;
       const hostnameAllowed = typeof properties?.hostname === 'string' && config.hostnames.includes(properties.hostname.toLowerCase());
       const validScore = typeof score === 'number' && Number.isFinite(score) && score >= 0 && score <= 1;
       const code: DiagnosticCode = properties?.valid !== true ? 'token_invalid'
         : !actionMatches ? 'action_mismatch' : !hostnameAllowed ? 'hostname_mismatch'
-        : !Number.isFinite(age) || age < -30000 ? 'token_time_invalid' : age > 120000 ? 'token_expired'
         : !validScore ? 'score_invalid' : 'score_below_threshold';
       const rawReasons: unknown = assessment?.riskAnalysis?.reasons;
       return rejected(action, 'verification_failed', code, {
         tokenValid: properties?.valid === true, actionMatches, hostnameAllowed,
         minScore: config.minScore, ...(validScore ? { score } : {}),
-        ...(Number.isFinite(age) ? { tokenAgeMs: Math.round(age) } : {}),
         ...(properties?.valid !== true ? { invalidReason: INVALID_REASONS.has(properties?.invalidReason) ? properties.invalidReason : 'UNRECOGNIZED' } : {}),
         riskReasons: Array.isArray(rawReasons) ? [...new Set(rawReasons.filter((r): r is string => typeof r === 'string' && RISK_REASONS.has(r)))].slice(0, 8) : [],
       });
     }
-    const details = { score, minScore: config.minScore, tokenValid: true, actionMatches: true, hostnameAllowed: true, tokenAgeMs: Math.round(age) };
+    const details = { score, minScore: config.minScore, tokenValid: true, actionMatches: true, hostnameAllowed: true };
     const id = randomUUID();
     const recorded = await recordVerificationEvent({ id, action, source: 'server', outcome: 'accepted', code: 'accepted', details });
     console.info('[reCAPTCHA]', { event: 'verification_accepted', action, reference: captchaReference('accepted', id), recorded, ...details });

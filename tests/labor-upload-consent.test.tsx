@@ -8,7 +8,7 @@ import { useFormState } from '@/components/forms/use-form-state';
 import { LaborPublic } from '@/forms/labor/public';
 import { LaborPrint } from '@/forms/labor/print';
 import { laborDef } from '@/lib/forms/defs/labor';
-import { laborUploadFields, laborUploadOnSet } from '@/lib/forms/defs/labor-upload';
+import { laborUploadFields, laborUploadOnSet, prepareLaborUploadDraft } from '@/lib/forms/defs/labor-upload';
 import { sanitize, validateRules } from '@/lib/forms/engine';
 import { todayRoc } from '@/lib/forms/format';
 import { completeSubmission, createPublicSubmission, getSubmission, resubmitPublic, returnToPublic } from '@/lib/submissions/service';
@@ -62,7 +62,11 @@ describe('勞工自費資料上傳同意', () => {
     const set = (key: string, value: string | string[]) => { values[key] = value; };
     laborUploadOnSet('labor.uploadConsent', 'Y', set);
     const today = todayRoc();
-    expect(values).toMatchObject({ 'labor.uploadSignedY': today.y, 'labor.uploadSignedM': today.m, 'labor.uploadSignedD': today.d, 'labor.uploadSignature': '' });
+    expect(values).toMatchObject({
+      'labor.uploadFromY': today.y, 'labor.uploadFromM': today.m, 'labor.uploadFromD': today.d,
+      'labor.uploadSignedY': today.y, 'labor.uploadSignedM': today.m, 'labor.uploadSignedD': today.d,
+      'labor.uploadSignature': '',
+    });
     for (const key of ['profile.name', 'labor.uploadFromY', 'labor.uploadCloud', 'labor.uploadSignedM', 'labor.uploadRepresentativeName']) {
       values['labor.uploadSignature'] = SIGNATURE; values['labor.uploadRepresentativeSignature'] = SIGNATURE;
       laborUploadOnSet(key, 'new', set);
@@ -72,6 +76,19 @@ describe('勞工自費資料上傳同意', () => {
     laborUploadOnSet('labor.uploadConsent', 'N', set);
     expect(values['labor.uploadRepresentativeName']).toBe('');
     expect(values['labor.company']).toBe('測試事業單位');
+  });
+  it('舊草稿補齊缺漏日期並請重新簽名，保留原有有效日期', () => {
+    const complete = agreed();
+    expect(prepareLaborUploadDraft(complete, NOW)).toBe(complete);
+    const oldDraft = { ...complete, 'labor.uploadFromY': '', 'labor.uploadFromM': '', 'labor.uploadFromD': '' };
+    const restored = prepareLaborUploadDraft(oldDraft, NOW);
+    expect(restored).toMatchObject({ 'labor.uploadFromY': '115', 'labor.uploadFromM': '1', 'labor.uploadFromD': '1', 'labor.uploadSignature': '' });
+    expect(oldDraft['labor.uploadSignature']).toBe(SIGNATURE);
+    const taipeiMidnight = new Date('2026-11-05T16:00:00Z');
+    expect(prepareLaborUploadDraft({ ...oldDraft, 'labor.uploadSignedD': '' }, taipeiMidnight)).toMatchObject({
+      'labor.uploadFromY': '115', 'labor.uploadFromM': '11', 'labor.uploadFromD': '6',
+      'labor.uploadSignedY': '115', 'labor.uploadSignedM': '11', 'labor.uploadSignedD': '6',
+    });
   });
   it('原樣同意書僅同意時列印；兩處院名、基本資料、簽名與代理人條件正確', () => {
     const print = (values: Record<string, string | string[]>) => renderToStaticMarkup(<LaborPrint data={values} />);
@@ -87,18 +104,27 @@ describe('勞工自費資料上傳同意', () => {
     const old = { ...laborPublicSample() }; delete old['labor.uploadConsent'];
     expect(print(old).match(/class="ps-page"/g)).toHaveLength(1);
   });
-  it('舊資料顯示尚未填寫，前方保留查詢用途說明，並可閱讀取消同意權利', () => {
-    function Preview() {
-      const old = { ...laborPublicSample() }; delete old['labor.uploadConsent'];
-      const form = useFormState(laborDef, old, { rules: laborDef.publicRules, readOnly: true });
+  it('直接顯示條款、帶入姓名與日期，且無手填日期欄位', () => {
+    function Preview({ data }: { data: Record<string, string | string[]> }) {
+      const form = useFormState(laborDef, data, { rules: laborDef.publicRules, readOnly: true });
       return <FormContext.Provider value={form.ctx}><LaborPublic prefilled={false} /></FormContext.Provider>;
     }
-    const html = renderToStaticMarkup(<Preview />);
-    expect(html).toContain('資料上傳同意書：尚未填寫');
-    expect(html).toContain('載入健康存摺，方便您查閱');
-    expect(html).not.toContain('同意並由本院上傳資料後');
-    expect(html).toContain('保留隨時取消本同意書之權利');
-    expect(html).not.toContain('name="labor.uploadSignature"');
+    const old = { ...laborPublicSample() }; delete old['labor.uploadConsent'];
+    const renderConsent = (data: Record<string, string | string[]>) => {
+      const html = renderToStaticMarkup(<Preview data={data} />);
+      return html.slice(html.indexOf('<section class="card step labor-consent"'));
+    };
+    const historical = renderConsent(old);
+    expect(historical).toContain('資料上傳同意書：尚未填寫');
+    expect(historical).toContain('完整同意書與個人資料權利');
+    expect(historical).toContain('保留隨時取消本同意書之權利');
+    expect(historical).not.toMatch(/step__no|<details|立同意書人簽名/);
+    const signed = renderConsent(agreed());
+    expect(signed).toContain('<strong>測試勞工</strong>');
+    expect(signed.match(/dateTime="2026-01-01"/gi)).toHaveLength(2);
+    expect(signed).toContain('立同意書人簽名');
+    expect(signed).not.toMatch(/確認身分並簽名|labor-consent__identity/);
+    expect(signed).not.toMatch(/name="labor\.upload(?:From|Signed)[YMD]"/);
   });
 });
 

@@ -18,7 +18,7 @@ import {
 
 /** 民眾區的一個步驟 */
 export function StepCard(props: {
-  no: ReactNode;
+  no?: ReactNode;
   title: string;
   desc?: string;
   tag?: ReactNode;
@@ -28,9 +28,9 @@ export function StepCard(props: {
   return (
     <section className={`card step${props.className ? ` ${props.className}` : ''}`}>
       <header className="step__head">
-        <span className="step__no" aria-hidden="true">
+        {props.no != null && <span className="step__no" aria-hidden="true">
           {props.no}
-        </span>
+        </span>}
         <div className="step__titles">
           <h2 className="step__title">{props.title}</h2>
           {props.desc && <p className="step__desc">{props.desc}</p>}

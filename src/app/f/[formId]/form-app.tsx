@@ -141,6 +141,7 @@ export function FormApp({
     },
   });
   const { replace, latest } = form;
+  const prepareDraft = ui.prepareDraft;
 
   const flush = useCallback(() => {
     if (!saveTimer.current) return;
@@ -198,7 +199,8 @@ export function FormApp({
         if (remote.status === 'returned') {
           // 退回修改中：以裝置上正在修改的內容為主
           const editing = Object.keys(own?.values ?? {}).length > 0;
-          replace({ ...withoutImages(remote.publicData), ...(editing ? own?.values : {}), 'profile.idNo': who, 'profile.idType': confirmedType });
+          const draft = { ...withoutImages(remote.publicData), ...(editing ? own?.values : {}), 'profile.idNo': who, 'profile.idType': confirmedType };
+          replace(prepareDraft?.(draft) ?? draft);
           setPhase('filling');
         } else {
           replace({ ...remote.publicData, 'profile.idType': confirmedType });
@@ -221,11 +223,12 @@ export function FormApp({
       // 先前送出的表單已失效（逾時或作廢）時，只帶入基本資料
       const draft = own?.submissionId ? {} : (own?.values ?? {});
       setPrefilled(hasProfile && Object.keys(draft).length === 0);
-      replace({ ...profile, ...draft, 'profile.idNo': who, 'profile.idType': type });
+      const values = { ...profile, ...draft, 'profile.idNo': who, 'profile.idType': type };
+      replace(prepareDraft?.(values) ?? values);
       persist(latest.current);
       setPhase('filling');
     },
-    [acceptingNew, formId, latest, replace, withoutImages, runRequest, persist],
+    [acceptingNew, formId, latest, replace, withoutImages, runRequest, persist, prepareDraft],
   );
 
   // 同一分頁重新整理：憑證有效就直接續填
@@ -403,7 +406,8 @@ export function FormApp({
         return withCaptchaRequest(captcha, PUBLIC_CAPTCHA_ACTIONS.return, captchaToken => returnForm(sent.id, captchaToken));
       });
       if (result.ok) {
-        const values = withoutImages(latest.current);
+        const unsigned = withoutImages(latest.current);
+        const values = prepareDraft?.(unsigned) ?? unsigned;
         replace(values);
         setSentState({ ...sent, status: 'returned' });
         persist(values);

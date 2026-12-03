@@ -349,16 +349,6 @@ html[data-font-size="xl"] .ppf .intro__art { width: clamp(88px, 24vw, 168px); }
 /* 單選／複選 */
 .ppf .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.2em), 1fr)); gap: .5rem; }
 .ppf .choices--list { grid-template-columns: 1fr; }
-.ppf .labor-consent__terms { margin: 1rem 0 1.4rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 12px; line-height: 1.8; }
-.ppf .labor-consent__terms summary { cursor: pointer; font-weight: 700; }
-.ppf .labor-consent__terms h3 { margin: 1rem 0 .7rem; font-size: 1em; }
-.ppf .labor-consent__terms p { margin: .7rem 0; }
-.ppf .labor-consent__section { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.ppf .labor-consent__section h3 { margin: 0 0 .9rem; font-size: 1.05em; }
-.ppf .labor-consent__identity { display: grid; gap: .7rem; margin: 0; padding: 1rem; border-radius: 12px; background: var(--primary-soft); }
-.ppf .labor-consent__identity > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: .7rem; }
-.ppf .labor-consent__identity dt { color: var(--muted); }
-.ppf .labor-consent__identity dd { margin: 0; overflow-wrap: anywhere; }
 .ppf .choices--wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12em), 1fr)); }
 .ppf .choice { position: relative; display: block; cursor: pointer; }
 .ppf .choice > input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
@@ -399,6 +389,24 @@ html[data-font-size="xl"] .ppf .intro__art { width: clamp(88px, 24vw, 168px); }
 .ppf .is-invalid .choice > input:not(:checked) + span { border-color: #e3a29b; }
 .ppf .choice__code { margin-right: .3em; color: var(--muted); font-weight: 600; }
 .ppf .choice > input:checked + span .choice__code { color: inherit; }
+
+/* 勞工健檢的獨立同意書 */
+.ppf .labor-consent__terms { margin-top: 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.ppf .labor-consent__clauses, .ppf .labor-consent__decision { padding: .85rem clamp(.75rem, 3vw, 1.15rem); }
+.ppf .labor-consent__clauses { line-height: 1.7; overflow-wrap: anywhere; }
+.ppf .labor-consent h3 { margin: 0 0 .55rem; line-height: 1.4; font-size: 1.04em; }
+.ppf .labor-consent__clauses p { margin: .65rem 0 0; }
+.ppf .labor-consent__clauses .field { margin: 0; }
+.ppf .labor-consent__document-title { color: var(--muted); font-size: .9em; }
+.ppf .labor-consent__decision { border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: var(--surface-soft); }
+.ppf .labor-consent__decision > .field { margin-top: 0; }
+.ppf .labor-consent__decision > .field__hint { margin: 0 0 .55rem; }
+.ppf .labor-consent__answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ppf .labor-consent__answers .choice > span { justify-content: center; min-height: max(48px, var(--tap)); }
+.ppf .labor-consent__section { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.ppf .labor-consent__periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .65rem; }
+.ppf .labor-consent__period { min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-soft); }
+.ppf .labor-consent__period > .field:first-child { margin-top: 0; }
 
 /* 題目 */
 .ppf .q__title { display: flex; gap: .5rem; margin: 0 0 .55rem; font-weight: 700; line-height: 1.5; text-wrap: pretty; }

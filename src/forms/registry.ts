@@ -5,7 +5,7 @@ import type { FormValues } from '@/db/schema';
 import type { FormId } from '@/lib/forms/catalog';
 import { adultOnSet } from '@/lib/forms/defs/adult';
 import { hpOnSet } from '@/lib/forms/defs/hp';
-import { laborUploadOnSet } from '@/lib/forms/defs/labor-upload';
+import { laborUploadOnSet, prepareLaborUploadDraft } from '@/lib/forms/defs/labor-upload';
 import { AdultPublic } from './adult/public';
 import { AdultStaff } from './adult/staff';
 import { FitPublic } from './fit/public';
@@ -27,6 +27,7 @@ export type FormUi = {
   Staff: ComponentType<{ publicData: FormValues }>;
   /** 民眾或院所修改某欄位時的連動（例：自動帶入其他題） */
   onSet?: (key: string, value: string | string[], set: (key: string, value: string | string[]) => void) => void;
+  prepareDraft?: (values: FormValues) => FormValues;
 };
 
 /** 已完成電子化的表單畫面（7 張） */
@@ -37,7 +38,7 @@ const FORM_UI: Partial<Record<FormId, FormUi>> = {
   hp: { Public: HpPublic, Staff: HpStaff, onSet: hpOnSet },
   fit: { Public: FitPublic, Staff: FitStaff },
   adult: { Public: AdultPublic, Staff: AdultStaff, onSet: adultOnSet },
-  labor: { Public: LaborPublic, Staff: LaborStaff, onSet: laborUploadOnSet },
+  labor: { Public: LaborPublic, Staff: LaborStaff, onSet: laborUploadOnSet, prepareDraft: prepareLaborUploadDraft },
 };
 
 export function getFormUi(formId: FormId) {

@@ -10,7 +10,7 @@ import type { FormValues, SubmissionStatus } from '@/db/schema';
 import { LaborPublic } from '@/forms/labor/public';
 import { APPOINTMENT_PUBLIC_PATH } from '@/lib/appointments/catalog';
 import { getFormDef } from '@/lib/forms/defs';
-import { laborUploadOnSet } from '@/lib/forms/defs/labor-upload';
+import { laborUploadOnSet, prepareLaborUploadDraft } from '@/lib/forms/defs/labor-upload';
 import { PUBLIC_CAPTCHA_ACTIONS as ACTION, type PublicCaptchaConfig } from '@/lib/security/public-protection';
 import { PublicChrome } from '../../[formId]/chrome';
 import { appointmentDraft } from '../../[formId]/local-store';
@@ -41,9 +41,10 @@ export function AppointmentIntake({ id, identity, intake, editable: initialEdita
   const showResult = useResultModal();
   const canFill = editable && (status === 'draft' || status === 'returned');
   const changed = useRef(false);
-  const form = useFormState(def, {
+  const initialValues = {
     ...(intake?.status === 'returned' ? withoutSignatures(intake.values) : intake?.values), ...identity,
-  }, {
+  };
+  const form = useFormState(def, canFill ? prepareLaborUploadDraft(initialValues) : initialValues, {
     rules: def.publicRules,
     readOnly: !canFill,
     onSet: laborUploadOnSet,
@@ -58,7 +59,7 @@ export function AppointmentIntake({ id, identity, intake, editable: initialEdita
     if (!canFill) return;
     let active = true;
     void appointmentDraft.load(id, version).then((draft) => {
-      if (active && !changed.current && draft) replace({ ...draft, ...identity });
+      if (active && !changed.current && draft) replace(prepareLaborUploadDraft({ ...draft, ...identity }));
     });
     return () => { active = false; };
   }, [canFill, id, identity, replace, version]);
@@ -119,7 +120,7 @@ export function AppointmentIntake({ id, identity, intake, editable: initialEdita
       if (result) showResult({ title: '退回修改未完成', tone: 'error', message: result.message });
       return;
     }
-    const values = withoutSignatures(form.latest.current);
+    const values = prepareLaborUploadDraft(withoutSignatures(form.latest.current));
     changed.current = true;
     replace(values);
     setStatus('returned');

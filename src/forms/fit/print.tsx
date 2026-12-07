@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 import type { FormValues } from '@/db/schema';
-import { FIT_ANNEX, FIT_ANNEX_TABLES, FIT_CHECKLIST, FIT_RELATIVES } from '@/lib/forms/defs/fit';
+import { FIT_AGE_SLOTS, FIT_ANNEX, FIT_ANNEX_TABLES, FIT_CHECKLIST, FIT_PRINT_AGES, FIT_RELATIVES } from '@/lib/forms/defs/fit';
 import { conditionsHold } from '@/lib/forms/engine';
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
@@ -35,6 +35,13 @@ export function FitPrint({ data }: { data: PrintData }) {
     </>
   );
   const annex = conditionsHold(FIT_ANNEX, data as FormValues);
+  /** 紙本的罹癌年紀：父母一格；其他家人三格，超過三位時列最年輕的三位（原表單附註） */
+  const printedAges = (base: string, many: boolean) => {
+    if (!many) return [val(`${base}Age1`)];
+    const ages = range(FIT_AGE_SLOTS).map((n) => val(`${base}Age${n}`)).filter(Boolean);
+    const shown = ages.length > FIT_PRINT_AGES ? [...ages].sort((a, b) => Number(a) - Number(b)).slice(0, FIT_PRINT_AGES) : ages;
+    return range(FIT_PRINT_AGES).map((n) => shown[n - 1] ?? '');
+  };
 
   return (
     <div className="ps ps--fit">
@@ -401,7 +408,7 @@ export function FitPrint({ data }: { data: PrintData }) {
                   <tr>
                     <th className="c">血緣關係</th>
                     {FIT_RELATIVES.map((r) => (
-                      <th key={r.value} className="c" colSpan={r.max > 1 ? 3 : undefined}>
+                      <th key={r.value} className="c" colSpan={r.many ? FIT_PRINT_AGES : undefined}>
                         {r.head}
                       </th>
                     ))}
@@ -410,7 +417,7 @@ export function FitPrint({ data }: { data: PrintData }) {
                     <tr>
                       <th className="c">癌別</th>
                       {FIT_RELATIVES.map((r) => (
-                        <td key={r.value} className="c" colSpan={r.max > 1 ? 3 : undefined}>
+                        <td key={r.value} className="c" colSpan={r.many ? FIT_PRINT_AGES : undefined}>
                           {val(`${t.key}${r.value}Type`)}
                         </td>
                       ))}
@@ -419,8 +426,8 @@ export function FitPrint({ data }: { data: PrintData }) {
                   <tr>
                     <th className="c">罹癌人數</th>
                     {FIT_RELATIVES.map((r) =>
-                      r.max > 1 ? (
-                        <td key={r.value} className="c" colSpan={3}>
+                      r.many ? (
+                        <td key={r.value} className="c" colSpan={FIT_PRINT_AGES}>
                           {val(`${t.key}${r.value}N`)}
                         </td>
                       ) : (
@@ -431,9 +438,9 @@ export function FitPrint({ data }: { data: PrintData }) {
                   <tr>
                     <th className="c">罹癌年紀</th>
                     {FIT_RELATIVES.flatMap((r) =>
-                      range(r.max).map((n) => (
-                        <td key={`${r.value}${n}`} className="c">
-                          {val(`${t.key}${r.value}Age${n}`)}
+                      printedAges(`${t.key}${r.value}`, r.many).map((age, i) => (
+                        <td key={`${r.value}${i}`} className="c">
+                          {age}
                         </td>
                       )),
                     )}

@@ -6,7 +6,7 @@ import { identityError, normalizeIdentityNumber } from './identity';
 import { TW_DISTRICTS } from './tw-districts';
 
 export type Part = 'public' | 'staff';
-/** 條件：'名稱=值'、'名稱!=值'、'名稱=值1|值2'、以 '||' 串接表示任一成立；陣列表示全部成立 */
+/** 條件：'名稱=值'、'名稱!=值'、'名稱=值1|值2'、'名稱>=數字'、以 '||' 串接表示任一成立；陣列表示全部成立 */
 export type Condition = string | readonly string[];
 
 export type FieldSpec = {
@@ -62,13 +62,15 @@ export type Rule = {
   min?: number;
   max?: number;
   integer?: boolean;
+  /** rocdate：年必填，月、日可留空（填日須一併填月）；例：記不清楚的最後一次月經日期 */
+  partial?: boolean;
 };
 
 export type FormDef = {
   id: FormId;
   fields: Readonly<Record<string, FieldSpec>>;
   publicRules: readonly Rule[];
-  /** 院所區只做格式檢查（例如日期是否存在），不強制必填 */
+  /** 院所區以格式檢查為主（例如日期是否存在）；選了需說明的選項時，後面的說明欄才必填 */
   staffRules: readonly Rule[];
   /** 院所區的＊欄位：確認送出前提醒 */
   starred: readonly { label: string; keys: readonly string[] }[];
@@ -91,7 +93,13 @@ export function isEmpty(v: string | string[] | undefined) {
 
 export function evalCondition(expr: string, values: FormValues): boolean {
   if (expr.includes('||')) return expr.split('||').some((part) => evalCondition(part.trim(), values));
-  const m = /^([^!=]+)(!=|=)(.*)$/.exec(expr);
+  // '名稱>=數字'：欄位是數字且不小於該數（例：罹癌人數填幾位，就出現幾格年紀）
+  const atLeast = /^([^!=<>]+)>=(\d+)$/.exec(expr);
+  if (atLeast) {
+    const current = valueOf(values, atLeast[1]);
+    return typeof current === 'string' && /^\d+$/.test(current) && Number(current) >= Number(atLeast[2]);
+  }
+  const m =/^([^!=]+)(!=|=)(.*)$/.exec(expr);
   if (!m) return true;
   const current = valueOf(values, m[1]);
   const wanted = m[3].split('|');
@@ -193,7 +201,7 @@ function ruleError(rule: Rule, values: FormValues, today: string): string | null
     }
     case 'number': {
       const v = text(k0);
-      if (!v) return rule.required ? '請填寫此欄位' : null;
+      if (!v) return rule.required ? (rule.msg ?? '請填寫此欄位') : null;
       if (!/^\d+(?:\.\d+)?$/.test(v) || !Number.isFinite(Number(v))) return '請輸入有效的非負數字';
       const n = Number(v);
       if (rule.integer && !Number.isInteger(n)) return '請填寫整數';
@@ -218,8 +226,12 @@ function ruleError(rule: Rule, values: FormValues, today: string): string | null
     case 'rocdate': {
       const [y, m, d] = [text(k0), text(k1), text(k2)];
       if (!y && !m && !d) return rule.required ? (rule.msg ?? '請填寫日期') : null;
-      if (!y || !m || !d) return '請完整填寫年、月、日';
-      const iso = rocToIso(y, m, d);
+      if (rule.partial) {
+        if (!y) return '請填寫民國年';
+        if (d && !m) return '填寫日時，請一併填寫月份';
+      } else if (!y || !m || !d) return '請完整填寫年、月、日';
+      // 只填年（或年、月）時，以該年（月）的第一天檢查日期是否存在、是否晚於今天
+      const iso = rocToIso(y, m || '1', d || '1');
       if (!iso) return Number(y) > 150 ? '請填寫「民國」年，例如 72' : '日期不存在，請再確認';
       if (rule.range === 'birth') {
         if (iso > today) return '出生日期不可晚於今天';

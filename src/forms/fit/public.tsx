@@ -1,10 +1,18 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useFormContext } from '@/components/forms/context';
 import { Checks, Choices, Field, ShowIf, TextInput } from '@/components/forms/fields';
 import { MobileField, ProfileSection, StepCard } from '@/components/forms/sections';
 import { SignatureField } from '@/components/forms/signature';
-import { FIT_ANNEX, FIT_ANNEX_TABLES, FIT_OPTIONS as O, FIT_RELATIVES } from '@/lib/forms/defs/fit';
+import {
+  FIT_AGE_SLOTS,
+  FIT_ANNEX,
+  FIT_ANNEX_TABLES,
+  FIT_OPTIONS as O,
+  FIT_RELATIVES,
+  fitAgeSlots,
+} from '@/lib/forms/defs/fit';
 import { SEX } from '@/lib/forms/profile';
 
 const no = (n: number, title: ReactNode) => (
@@ -14,21 +22,56 @@ const no = (n: number, title: ReactNode) => (
   </>
 );
 
-/** 選填的年齡欄（例：開始吸菸年齡） */
+/** 選項後面的年齡欄（例：開始吸菸年齡）：選了該選項就必填 */
 function AgeInput({ name, caption }: { name: string; caption: string }) {
   return (
-    <div className="inline-fields">
-      <span className="affix">
-        <span className="affix__text">{caption}</span>
-        <TextInput name={name} maxLength={3} digits ariaLabel={`${caption}（選填）`} />
-        <span className="affix__text">歲</span>
-        <span className="opt">選填</span>
-      </span>
-    </div>
+    <Field rule={name} className="field--sub">
+      <div className="inline-fields">
+        <span className="affix">
+          <span className="affix__text">{caption}</span>
+          <TextInput name={name} maxLength={3} digits ariaLabel={caption} />
+          <span className="affix__text">歲</span>
+        </span>
+      </div>
+    </Field>
   );
 }
 
-/** 附表五之六的家族罹癌表：先勾選哪些家人，再填每位家人的癌別、罹癌人數、罹癌年紀 */
+/** 一位（類）家人的罹癌年紀：父母一格；其他家人填了罹癌人數才出現相同格數（最多 FIT_AGE_SLOTS 格） */
+function AnnexAges({ base, relative }: { base: string; relative: (typeof FIT_RELATIVES)[number] }) {
+  const { values, readOnly } = useFormContext();
+  const slots = relative.many ? fitAgeSlots(values[`${base}N`]) : 1;
+  // 唯讀檢視（例：後台查看）保留舊資料：人數欄改版前已填的年紀照樣列出
+  const filled = readOnly
+    ? Array.from({ length: FIT_AGE_SLOTS }, (_, i) => i + 1).filter((i) => values[`${base}Age${i}`]).at(-1) ?? 0
+    : 0;
+  const count = Math.max(slots, filled);
+  if (count === 0) return null;
+  const over = relative.many && Number(values[`${base}N`]) > FIT_AGE_SLOTS;
+  return (
+    <Field
+      rule={`${base}Ages`}
+      role="group"
+      className="ages"
+      label="罹癌年紀（歲）"
+      hint={over ? `超過 ${FIT_AGE_SLOTS} 位時，請填最年輕的 ${FIT_AGE_SLOTS} 位。` : undefined}
+    >
+      <span className="ages__inputs">
+        {Array.from({ length: count }, (_, i) => (
+          <TextInput
+            key={i}
+            name={`${base}Age${i + 1}`}
+            maxLength={3}
+            digits
+            ariaLabel={`${relative.label}罹癌年紀${relative.many ? `第 ${i + 1} 位` : ''}`}
+          />
+        ))}
+      </span>
+    </Field>
+  );
+}
+
+/** 附表五之六的家族罹癌表：先勾選哪些家人，再填每位家人的癌別、罹癌人數、罹癌年紀（皆必填） */
 function AnnexTable({ table }: { table: (typeof FIT_ANNEX_TABLES)[number] }) {
   const k = table.key;
   return (
@@ -38,47 +81,41 @@ function AnnexTable({ table }: { table: (typeof FIT_ANNEX_TABLES)[number] }) {
           rule={`${k}Rel`}
           role="group"
           label={`${table.question}（可複選）`}
-          hint="勾選後請填寫下方資料；癌別、人數、年紀不清楚可留空。"
+          hint={`勾選後請填寫下方的${table.withType ? '癌別、' : ''}罹癌人數及罹癌年紀。`}
           validateOnBlur={false}
         >
           <Checks name={`${k}Rel`} options={FIT_RELATIVES.map((r) => [r.value, r.label] as const)} />
         </Field>
-        {FIT_RELATIVES.map((r) => (
-          <ShowIf key={r.value} when={`${k}Rel=${r.value}`}>
-            <div className="famrow">
-              <p className="famrow__title">{r.label}</p>
-              <div className="inline-fields">
-                {table.withType && (
-                  <span className="affix affix--wide">
-                    <span className="affix__text">癌別</span>
-                    <TextInput name={`${k}${r.value}Type`} maxLength={12} ariaLabel={`${r.label}癌別（選填）`} />
-                  </span>
-                )}
-                {r.max > 1 && (
-                  <span className="affix">
-                    <span className="affix__text">罹癌人數</span>
-                    <TextInput name={`${k}${r.value}N`} maxLength={2} digits ariaLabel={`${r.label}罹癌人數（選填）`} />
-                    <span className="affix__text">人</span>
-                  </span>
-                )}
-                <span className="ages">
-                  <span className="ages__unit">罹癌年紀（歲）</span>
-                  <span className="ages__inputs">
-                    {Array.from({ length: r.max }, (_, i) => (
-                      <TextInput
-                        key={i}
-                        name={`${k}${r.value}Age${i + 1}`}
-                        maxLength={3}
-                        digits
-                        ariaLabel={`${r.label}罹癌年紀${r.max > 1 ? `第 ${i + 1} 位` : ''}（選填）`}
-                      />
-                    ))}
-                  </span>
-                </span>
+        {FIT_RELATIVES.map((r) => {
+          const base = `${k}${r.value}`;
+          return (
+            <ShowIf key={r.value} when={`${k}Rel=${r.value}`}>
+              <div className="famrow">
+                <p className="famrow__title">{r.label}</p>
+                <div className="inline-fields">
+                  {table.withType && (
+                    <Field rule={`${base}Type`}>
+                      <span className="affix affix--wide">
+                        <span className="affix__text">癌別</span>
+                        <TextInput name={`${base}Type`} maxLength={12} ariaLabel={`${r.label}癌別`} />
+                      </span>
+                    </Field>
+                  )}
+                  {r.many && (
+                    <Field rule={`${base}N`}>
+                      <span className="affix">
+                        <span className="affix__text">罹癌人數</span>
+                        <TextInput name={`${base}N`} maxLength={2} digits ariaLabel={`${r.label}罹癌人數`} />
+                        <span className="affix__text">人</span>
+                      </span>
+                    </Field>
+                  )}
+                  <AnnexAges base={base} relative={r} />
+                </div>
               </div>
-            </div>
-          </ShowIf>
-        ))}
+            </ShowIf>
+          );
+        })}
       </div>
     </Field>
   );
@@ -169,8 +206,7 @@ export function FitPublic({ prefilled }: { prefilled: boolean }) {
               </ShowIf>
             ))}
             <p className="field__hint">
-              其他父系親屬：僅含曾祖父母、祖父母、伯、叔、姑、姪男（女）、孫子（女）。其他母系親屬：僅含外曾祖父母、外祖父母、舅父、姨母、外甥（女）、外孫子（女）。若罹癌人數超過
-              3 位，請填最年輕的 3 位罹癌年紀。
+              其他父系親屬：僅含曾祖父母、祖父母、伯、叔、姑、姪男（女）、孫子（女）。其他母系親屬：僅含外曾祖父母、外祖父母、舅父、姨母、外甥（女）、外孫子（女）。罹癌人數填幾位，就會出現幾格罹癌年紀；{`超過 ${FIT_AGE_SLOTS} 位時，請填最年輕的 ${FIT_AGE_SLOTS} 位。`}
             </p>
           </ShowIf>
           <Field rule="fit.sigAnnex" label="本人簽名" validateOnBlur={false}>

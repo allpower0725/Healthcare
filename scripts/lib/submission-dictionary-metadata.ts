@@ -1,6 +1,6 @@
 // 共用資料字典的中文名稱與選項；key 和選項代碼由產生器核對實際表單定義。
 import { ADULT_BEHAVIORS, ADULT_DEPRESSION, ADULT_EXAMS, ADULT_LABS, ADULT_LABS2, ADULT_OPTIONS, ADULT_RESULTS, ADULT_RISKS, ADULT_STAFF, resultOptions } from '../../src/lib/forms/defs/adult';
-import { FIT_ANNEX_TABLES, FIT_CHECKLIST, FIT_OPTIONS, FIT_RELATIVES } from '../../src/lib/forms/defs/fit';
+import { FIT_AGE_SLOTS, FIT_ANNEX_TABLES, FIT_CHECKLIST, FIT_OPTIONS, FIT_RELATIVES } from '../../src/lib/forms/defs/fit';
 import { HP_FAMILY, HP_LIFESTYLE, HP_OPTIONS } from '../../src/lib/forms/defs/hp';
 import { HPV_QUESTIONS, HPV_STAFF_OPTIONS } from '../../src/lib/forms/defs/hpv';
 import { LABOR_DISEASES, LABOR_HAS, LABOR_HABITS, LABOR_REASON, LABOR_SHIFT, LABOR_SYMPTOMS, habitOptions } from '../../src/lib/forms/defs/labor';
@@ -174,8 +174,8 @@ for (const table of FIT_ANNEX_TABLES) {
     const k = table.key + r.value;
     const name = `${table.title}－${r.label}`;
     if (table.withType) fieldLabels[k + 'Type'] = name + '癌別';
-    if (r.max > 1) fieldLabels[k + 'N'] = name + '罹癌人數';
-    for (let i = 1; i <= r.max; i++) fieldLabels[k + 'Age' + i] = `${name}第 ${i} 位罹癌年紀（歲）`;
+    if (r.many) fieldLabels[k + 'N'] = name + '罹癌人數';
+    for (let i = 1; i <= (r.many ? FIT_AGE_SLOTS : 1); i++) fieldLabels[k + 'Age' + i] = `${name}第 ${i} 位罹癌年紀（歲）`;
   }
 }
 for (const [prefix, label] of Object.entries({ 'fit.visit': '門診日期', 'fit.lab': '檢驗日期', 'fit.confirm': '確診日期', 'fit.iv': '附表訪問日期' })) date(prefix, label);

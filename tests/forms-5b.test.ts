@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FormValues } from '@/db/schema';
-import { fitDef } from '@/lib/forms/defs/fit';
+import { FIT_AGE_SLOTS, fitAgeSlots, fitDef } from '@/lib/forms/defs/fit';
 import { hpDef, hpOnSet } from '@/lib/forms/defs/hp';
 import { oralDef } from '@/lib/forms/defs/oral';
 import { papDef } from '@/lib/forms/defs/pap';
@@ -28,9 +28,17 @@ describe('子宮頸抹片', () => {
     expect(errors()).toEqual({});
   });
 
-  it('已停經時不問最後一次月經日期；月經日期選填，但不可晚於今天', () => {
-    expect(clean({ 'pap.q10': '1' })).toMatchObject({ 'pap.q11Y': '', 'pap.q11M': '', 'pap.q11D': '' });
-    expect(errors({ 'pap.q11Y': '', 'pap.q11M': '', 'pap.q11D': '' })).toEqual({});
+  it('已停經時不問最後一次月經日期；未停經須填民國年，月、日可留空，但不可晚於今天', () => {
+    const lmp = (y: string, m: string, d: string) => ({ 'pap.q11Y': y, 'pap.q11M': m, 'pap.q11D': d });
+    expect(clean({ 'pap.q10': '1' })).toMatchObject(lmp('', '', ''));
+    expect(errors({ 'pap.q10': '1', ...lmp('', '', '') })).toEqual({});
+    expect(errors(lmp('', '', ''))).toEqual({ 'pap.q11': '請填寫最後一次月經的民國年' });
+    expect(errors(lmp('', '9', '1'))).toEqual({ 'pap.q11': '請填寫民國年' });
+    expect(errors(lmp('115', '', ''))).toEqual({});
+    expect(errors(lmp('115', '9', ''))).toEqual({});
+    expect(errors(lmp('115', '', '5'))).toEqual({ 'pap.q11': '填寫日時，請一併填寫月份' });
+    expect(errors(lmp('115', '2', '30'))).toEqual({ 'pap.q11': '日期不存在，請再確認' });
+    expect(errors(lmp('116', '', ''))).toEqual({ 'pap.q11': '日期不可晚於今天' });
     expect(errors({ 'pap.q11M': '11' })).toEqual({ 'pap.q11': '日期不可晚於今天' });
   });
 
@@ -38,14 +46,17 @@ describe('子宮頸抹片', () => {
     expect(clean({ 'pap.q15': '2' })['pap.q15Year']).toBe('');
   });
 
-  it('預設值：本國身分證預選本國籍，其餘預選外籍；帶入本院名稱、代碼與今天', () => {
+  it('預設值：本國身分證預選本國籍，其餘預選外籍；帶入本院名稱、代碼與今天；抹片資料的選項不預選', () => {
     expect(defaults()).toMatchObject({
       'pap.nationality': '1',
       'pap.van': '1',
       'pap.pay': '1',
       'pap.redo': '2',
-      'pap.doubleCervix': '2',
-      'pap.purpose': '1',
+      'pap.doubleCervix': '',
+      'pap.collectorRole': '',
+      'pap.withHpv': '',
+      'pap.purpose': '',
+      'pap.specimenType': '',
       'pap.collectOrgName': '烏日澄清醫院',
       'pap.collectOrgCode': '1536151042',
       'pap.collectY': '115',
@@ -97,10 +108,11 @@ describe('口腔黏膜檢查', () => {
     expect(errors({ 'profile.mobile': '0987654321' })).toEqual({});
   });
 
-  it('預設值：支付方式、篩檢地點、本院名稱及代碼、今天', () => {
+  it('預設值：支付方式、篩檢地點、檢查醫師科別③、本院名稱及代碼、今天', () => {
     expect(defaults()).toMatchObject({
       'oral.pay': '1',
       'oral.site': '2',
+      'oral.dept': '3',
       'oral.clinic': '烏日澄清醫院 1536151042',
       'oral.visitY': '115',
       'oral.visitM': '10',
@@ -136,6 +148,22 @@ describe('口腔黏膜檢查', () => {
     expect(validateRules(oralDef.staffRules, { 'oral.result': '1', 'oral.followed': '1', ...date }, NOW)).toEqual({
       'oral.confirm': '日期不存在，請再確認',
     });
+  });
+
+  it('院所區選了需說明的選項，後面的輸入欄必填；沒選時不要求', () => {
+    const staffErrors = (values: FormValues) => validateRules(oralDef.staffRules, sanitize(oralDef, 'staff', values), NOW);
+    expect(staffErrors({ 'oral.result': '99', 'oral.followed': '0', 'oral.noReason': '6', 'oral.clinDx': '99', 'oral.pathDx': '99', 'oral.treat': '99' })).toEqual({
+      'oral.resultOther': '請說明其他轉介原因',
+      'oral.noReasonOther': '請說明其他沒有接受複檢的理由',
+      'oral.clinDxOther': '請說明其他臨床診斷',
+      'oral.pathDxOther': '請說明其他病理診斷',
+      'oral.treatOther': '請說明其他治療',
+    });
+    expect(staffErrors({ 'oral.result': '1', 'oral.treat': '1' })).toEqual({ 'oral.treatHospital': '請填寫治療醫院名稱及代碼' });
+    expect(staffErrors({ 'oral.result': '1', 'oral.treat': '2' })).toEqual({ 'oral.refuseReason': '請填寫拒絕治療理由' });
+    expect(staffErrors({ 'oral.result': '1', 'oral.treat': '2', 'oral.refuseReason': '個人因素' })).toEqual({});
+    // 未發現異常時，轉介後的說明欄隱藏也不檢查
+    expect(staffErrors({ 'oral.result': '0', 'oral.treat': '99', 'oral.clinDx': '99' })).toEqual({});
   });
 });
 
@@ -240,6 +268,7 @@ describe('糞便潛血檢查：民眾區', () => {
     const values = clean({
       'fit.t1Rel': ['Sib'],
       'fit.t1FatherAge2': '70',
+      'fit.t1SibN': '3',
       'fit.t1SibAge3': '7x0',
       'fit.t1SibType': '肺癌',
       'fit.famCa': '1',
@@ -255,12 +284,44 @@ describe('糞便潛血檢查：民眾區', () => {
     expect(values).not.toHaveProperty('fit.t1SibType');
     expect(values).not.toHaveProperty('fit.t1FatherN');
   });
+
+  it('選了「有」後的年齡必填；勾選的家人：其他癌症的癌別、罹癌人數、每一格罹癌年紀都必填', () => {
+    expect(errors({ 'fit.smokeAge': '', 'fit.quitAge': ' ' })).toEqual({
+      'fit.smokeAge': '請填寫開始吸菸年齡',
+      'fit.quitAge': '請填寫戒菸年齡',
+    });
+    expect(errors({ 'fit.t1FatherAge1': '', 'fit.t1SibN': '', 'fit.famCa': '1', 'fit.t2Rel': ['Child'] })).toEqual({
+      'fit.t1FatherAges': '請填寫每一位的罹癌年紀',
+      'fit.t1SibN': '請填寫罹癌人數',
+      'fit.t2ChildType': '請填寫癌別',
+      'fit.t2ChildN': '請填寫罹癌人數',
+    });
+    expect(errors({ 'fit.t1SibN': '0' })).toEqual({ 'fit.t1SibN': '請填寫不小於 1 的數值' });
+    expect(errors({ 'fit.t1SibN': '3' })).toEqual({ 'fit.t1SibAges': '請填寫每一位的罹癌年紀' });
+    expect(errors({ 'fit.t1SibN': '3', 'fit.t1SibAge3': '70' })).toEqual({});
+    expect(
+      errors({ 'fit.famCa': '1', 'fit.t2Rel': ['Mother'], 'fit.t2MotherType': '乳癌', 'fit.t2MotherAge1': '52' }),
+    ).toEqual({});
+  });
+
+  it('罹癌人數填幾位就留幾格罹癌年紀，最多 10 格；人數改少時清掉多出的年紀', () => {
+    const ages = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`fit.t2ChildAge${i + 1}`, String(30 + i)]));
+    const filled = (values: FormValues) => Object.keys(values).filter((k) => k.startsWith('fit.t2ChildAge') && values[k]);
+    const base = { 'fit.famCa': '1', 'fit.t2Rel': ['Child'], 'fit.t2ChildType': '肝癌', ...ages };
+    expect(filled(clean({ ...base, 'fit.t2ChildN': '5' }))).toHaveLength(5);
+    expect(filled(clean({ ...base, 'fit.t2ChildN': '05' }))).toHaveLength(5);
+    expect(filled(clean({ ...base, 'fit.t2ChildN': '15' }))).toHaveLength(FIT_AGE_SLOTS);
+    expect(clean({ ...base, 'fit.t2ChildN': '15' })).not.toHaveProperty('fit.t2ChildAge11');
+    expect(errors({ ...base, 'fit.t2ChildN': '15' })).toEqual({});
+    expect(errors({ ...base, 'fit.t2ChildN': '5', 'fit.t2ChildAge5': '' })).toEqual({ 'fit.t2ChildAges': '請填寫每一位的罹癌年紀' });
+    expect([fitAgeSlots(''), fitAgeSlots('03'), fitAgeSlots('12'), fitAgeSlots(['3'])]).toEqual([0, 3, 10, 0]);
+  });
 });
 
 describe('糞便潛血檢查：院所區', () => {
   const { defaults } = publicKit(fitDef, fitPublicSample);
 
-  it('預設值：本院名稱及代碼、今天；評值（一）帶入姓名與身分證號；附表不適用時不帶訪問日期', () => {
+  it('預設值：本院名稱及代碼、今天；評值（一）帶入姓名、身分證號與預選的檢核項目；附表不適用時不帶訪問日期', () => {
     expect(defaults()).toMatchObject({
       'fit.pay': '1',
       'fit.site': '2',
@@ -269,7 +330,14 @@ describe('糞便潛血檢查：院所區', () => {
       'fit.edu1Y': '115',
       'fit.edu1Name': '王大明',
       'fit.edu1Pid': 'A234567893',
+      'fit.edu1S1': ['age'],
+      'fit.edu1S2': ['purpose', 'method', 'body', 'report'],
+      'fit.edu1S3': ['risk'],
+      'fit.edu1S4': ['chart'],
+      'fit.edu1S5': ['1'],
+      'fit.edu1S6': ['1'],
       'fit.edu2Y': '',
+      'fit.edu2S1': [],
       'fit.ivY': '115',
     });
     expect(defaults({ 'fit.smoke': '0', 'fit.famCrc': '0', 'fit.famCa': '0' })).toMatchObject({

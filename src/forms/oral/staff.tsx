@@ -7,11 +7,19 @@ import { MapField, SignatureField } from '@/components/forms/signature';
 import { ORAL_MAP, ORAL_MAP_LEGEND, ORAL_OPTIONS as O, ORAL_REFER } from '@/lib/forms/defs/oral';
 import { codeOf } from '@/lib/forms/format';
 
-/** 「其他」選項的說明欄 */
-function Other({ when, name, label, max = 30 }: { when: string; name: string; label: string; max?: number }) {
+/** 選項後面的說明欄：選了該選項才出現，且必填 */
+function Other({ when, name, label, max = 30, placeholder = '請說明' }: {
+  when: string;
+  name: string;
+  label: string;
+  max?: number;
+  placeholder?: string;
+}) {
   return (
     <ShowIf when={when}>
-      <TextInput name={name} maxLength={max} placeholder="請說明" ariaLabel={label} className="input--sub" />
+      <Field rule={name} className="field--sub">
+        <TextInput name={name} maxLength={max} placeholder={placeholder} ariaLabel={label} className="input--sub" />
+      </Field>
     </ShowIf>
   );
 }
@@ -138,24 +146,8 @@ export function OralStaff() {
           </Field>
           <Field role="radiogroup" label="治療">
             <Choices name="oral.treat" options={O.treat} codes className="choices--wide" />
-            <ShowIf when="oral.treat=1">
-              <TextInput
-                name="oral.treatHospital"
-                maxLength={40}
-                placeholder="治療醫院名稱及代碼"
-                ariaLabel="治療醫院名稱及代碼"
-                className="input--sub"
-              />
-            </ShowIf>
-            <ShowIf when="oral.treat=2">
-              <TextInput
-                name="oral.refuseReason"
-                maxLength={40}
-                placeholder="拒絕治療理由"
-                ariaLabel="拒絕治療理由"
-                className="input--sub"
-              />
-            </ShowIf>
+            <Other when="oral.treat=1" name="oral.treatHospital" label="治療醫院名稱及代碼" placeholder="治療醫院名稱及代碼" max={40} />
+            <Other when="oral.treat=2" name="oral.refuseReason" label="拒絕治療理由" placeholder="拒絕治療理由" max={40} />
             <Other when="oral.treat=99" name="oral.treatOther" label="其他治療說明" max={40} />
           </Field>
         </StaffCard>

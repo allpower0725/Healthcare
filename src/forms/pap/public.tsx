@@ -37,12 +37,8 @@ export function PapPublic({ prefilled }: { prefilled: boolean }) {
             rule="pap.q11"
             className="q"
             role="group"
-            label={
-              <>
-                最後一次月經日期 <span className="opt">選填</span>
-              </>
-            }
-            hint="記不清楚可留空。"
+            label="最後一次月經日期"
+            hint="請至少填寫民國年；記不清楚的月、日可留空。"
           >
             <RocDateInputs prefix="pap.q11" label="最後一次月經日期" />
           </Field>

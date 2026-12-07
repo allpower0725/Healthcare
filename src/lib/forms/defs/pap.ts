@@ -244,7 +244,17 @@ const publicRules: Rule[] = [
   ...PROFILE_RULES,
   REGISTERED_REGION_RULE,
   ...PAP_QUESTIONS.map((q): Rule => ({ id: q.key, type: 'choice', keys: [q.key], required: true })),
-  { id: 'pap.q11', type: 'rocdate', keys: dateKeys('pap.q11'), range: 'past', showIf: NOT_MENOPAUSE },
+  // 最後一次月經日期：民國年必填，記不清楚的月、日可留空
+  {
+    id: 'pap.q11',
+    type: 'rocdate',
+    keys: dateKeys('pap.q11'),
+    required: true,
+    partial: true,
+    range: 'past',
+    msg: '請填寫最後一次月經的民國年',
+    showIf: NOT_MENOPAUSE,
+  },
   { id: 'pap.q15Year', type: 'number', keys: ['pap.q15Year'], integer: true, min: 1, max: 999, showIf: 'pap.q15=1' },
   { id: 'pap.sigConsent', type: 'signature', keys: ['pap.sigConsent'], required: true },
 ];
@@ -292,8 +302,7 @@ export const papDef: FormDef = {
       'pap.van': '1',
       'pap.pay': '1',
       'pap.redo': '2',
-      'pap.doubleCervix': '2',
-      'pap.purpose': '1',
+      // 抹片資料的選項（雙子宮頸、做抹片目的等）不預選，由採檢人員逐項勾選
       'pap.collectOrgName': HOSPITAL_NAME,
       'pap.collectOrgCode': HOSPITAL_CODE,
       'pap.collectY': today.y,

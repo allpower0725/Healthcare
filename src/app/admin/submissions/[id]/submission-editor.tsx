@@ -158,8 +158,8 @@ export function SubmissionEditor(props: Props) {
     const formatErrors = staff.validateAll();
     const bad = Object.keys(formatErrors);
     if (bad.length > 0) {
-      setError('有欄位格式不正確，請修正後再確認送出。');
-      showModal({ title: '尚未確認送出', tone: 'warning', message: '有欄位格式不正確，請修正後再確認送出。',
+      setError('有欄位尚未填寫或格式不正確，請修正後再確認送出。');
+      showModal({ title: '尚未確認送出', tone: 'warning', message: '有欄位尚未填寫或格式不正確，請修正後再確認送出。',
         confirmLabel: '前往修正', onClose: () => document.getElementById(`field-${bad[0]}`)?.scrollIntoView({ block: 'center' }) });
       return;
     }

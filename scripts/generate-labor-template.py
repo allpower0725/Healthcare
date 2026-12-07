@@ -176,12 +176,14 @@ kai_font = "DFKai-SB, BiauKai, 標楷體, 'TW-Kai', 'Kaiti TC', STKaiti, KaiTi, 
 kept_glyphs = {'□', '_'}
 blank_glyphs = {' ', '​'}
 fullwidth_marks = set('，、。；：！？（）「」『』【】〔〕')
-# 原稿以粗體字形繪製、不帶字元資料的標題：原座標列 → (文字, 字級)。紙本除主標題外一律不用粗體。
+# 原稿以粗體字形繪製、不帶字元資料的標題：原座標列 → (文字, 字級)。
 label_rows = {
     111.0: ('基本資料', 12), 241.0: ('二、作業經歷', 12), 342.4: ('三、檢查時期（原因）：', 12),
     372.3: ('四、既往病史', 12), 429.8: ('□以上皆無', 11), 459.4: ('五、生活習慣', 12),
     649.2: ('六、自覺症狀：', 12), 692.4: ('□以上皆無', 11),
 }
+# 只有「一、基本資料」至「六、自覺症狀」等大項標題用粗體；「以上皆無」選項與其他內文不用粗體。
+heading_rows = {111.0, 241.0, 342.4, 372.3, 459.4, 649.2}
 row_labels = {}
 for label_row, (label, size) in label_rows.items():
     row_glyphs = sorted((glyph for glyph in glyphs if glyph.tag == svg_ns + 'path' and glyph.get('data-text') is None
@@ -217,13 +219,15 @@ for glyph in glyphs:
         x += 5.3
     new_x, new_y = layout_position(x, y)
     char, size = row_label if row_label else (glyph.get('data-text'), float(matrix[0]))
+    # 「一、」原為一般字形，與「基本資料」同列為標題。
+    weight = '700' if row == 111 or (row_label and row in heading_rows) else None
     if row_label and char == '□':
         glyph = ET.Element(box.tag, box.attrib)  # 「以上皆無」的粗框改用與其他選項相同的勾選框。
         matrix = ('11', '0', '0', '-11')
     if char in blank_glyphs:
         continue  # 空白字形沒有筆畫。
     if char is not None and char not in kept_glyphs:
-        kai_chars.append((round(new_y, 3), size, new_x, char))
+        kai_chars.append((round(new_y, 3), size, weight, new_x, char))
         continue
     move_glyph(glyph, matrix, new_x, new_y)
     svg.append(glyph)
@@ -231,21 +235,23 @@ for glyph in glyphs:
 
 # 每列依原字元座標逐字定位；標楷體的全形標點置中於字身，原稿較窄的字距須左移，讓標點落在兩字之間。
 occupied = {}
-for y, _, x, _ in kai_chars:
+for y, _, _, x, _ in kai_chars:
     occupied.setdefault(y, []).append(x)
 for y, xs in drawn_glyphs.items():
     occupied.setdefault(y, []).extend(xs)
 kai_rows = {}
-for y, size, x, char in kai_chars:
+for y, size, weight, x, char in kai_chars:
     following = [other for other in occupied[y] if other > x + edge_tolerance]
     advance = min(following) - x if following else size
     if char in fullwidth_marks and advance < size * .9:
         x -= (size - advance) / 2
-    kai_rows.setdefault((y, size), []).append((x, char))
+    kai_rows.setdefault((y, size, weight or ''), []).append((x, char))
 kai_text = ET.SubElement(svg, svg_ns + 'g', {'font-family': kai_font, 'fill': '#000000'})
-for (y, size), chars in sorted(kai_rows.items()):
+for (y, size, weight), chars in sorted(kai_rows.items()):
     chars.sort()
     attrs = {'x': ' '.join(f'{x:.3f}' for x, _ in chars), 'y': f'{y:.3f}', 'font-size': f'{size:g}'}
+    if weight:
+        attrs['font-weight'] = weight
     ET.SubElement(kai_text, svg_ns + 'text', attrs).text = ''.join(char for _, char in chars)
 
 # 只保留仍被勾選框與底線引用的原字形。

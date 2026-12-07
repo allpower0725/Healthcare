@@ -12,7 +12,7 @@ describe('成人預防保健：民眾區', () => {
     expect(publicErrors({})).toEqual({});
   });
 
-  it('疾病史、家族史至少勾一項；選「其他」須填名稱，癌症名稱選填', () => {
+  it('疾病史、家族史至少勾一項；勾了「其他」、「癌症」或長期服藥，後面的說明必填', () => {
     expect(publicErrors({ 'adult.dx': [], 'adult.fam': [] })).toEqual({
       'adult.dx': '請勾選至少一項；都沒有請選「以上均無」',
       'adult.fam': '請勾選至少一項；都沒有請選「以上均無」',
@@ -21,7 +21,12 @@ describe('成人預防保健：民眾區', () => {
       'adult.dxOther': '請填寫其他疾病的名稱',
       'adult.famOther': '請填寫家人其他疾病的名稱',
     });
-    expect(publicErrors({ 'adult.fam': ['cancer'], 'adult.famCancer': '' })).toEqual({});
+    expect(publicErrors({ 'adult.fam': ['cancer'], 'adult.famCancer': '', 'adult.med': '1', 'adult.medCause': ' ' })).toEqual({
+      'adult.medCause': '請填寫因為什麼疾病服藥',
+      'adult.famCancer': '請填寫家人罹患的癌症名稱',
+    });
+    // 沒勾的選項不要求說明
+    expect(publicErrors({ 'adult.fam': ['dm'], 'adult.famCancer': '', 'adult.med': '0', 'adult.medCause': '' })).toEqual({});
   });
 
   it('戶籍地與現住址不同時須選縣市', () => {
@@ -61,13 +66,16 @@ describe('成人預防保健：民眾區', () => {
 });
 
 describe('成人預防保健：院所區', () => {
-  it('預設值：第一階段日期今天、機構名稱及代號、咳嗽症狀沿用民眾回答；檢驗參考值留空', () => {
+  it('預設值：第一階段日期今天、機構名稱及代號、健康諮詢四項、雙軌作業本院、咳嗽症狀沿用民眾回答；檢驗參考值留空', () => {
     const defaults = sanitize(adultDef, 'staff', adultDef.staffDefaults(adultPublicSample(), NOW), adultPublicSample());
     expect(defaults).toMatchObject({
       'adult.s1Y': '115',
       'adult.s1M': '10',
       'adult.s1D': '24',
       'adult.org': '烏日澄清醫院 1536151042',
+      'adult.counsel': ['exercise', 'weight', 'diet', 'risk'],
+      'adult.dualOrg': '烏日澄清醫院 1536151042',
+      'adult.dualAddr': '臺中市烏日區樹義里光明路419號',
       'adult.resCough': '2',
       'adult.gluRef': '',
       'adult.s2Y': '',

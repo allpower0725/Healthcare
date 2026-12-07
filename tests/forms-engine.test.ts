@@ -15,6 +15,18 @@ describe('條件判斷', () => {
     expect(evalCondition('c=1||a=1', v)).toBe(true);
     expect(evalCondition('missing!=1', v)).toBe(true);
   });
+
+  it('不小於：只有填了數字且不小於該數才成立', () => {
+    const v = { n: '3', z: '03', e: '', x: '3a', m: ['5'] };
+    expect(evalCondition('n>=3', v)).toBe(true);
+    expect(evalCondition('n>=4', v)).toBe(false);
+    expect(evalCondition('z>=3', v)).toBe(true);
+    expect(evalCondition('e>=1', v)).toBe(false);
+    expect(evalCondition('x>=1', v)).toBe(false);
+    expect(evalCondition('m>=1', v)).toBe(false);
+    expect(evalCondition('missing>=1', v)).toBe(false);
+    expect(evalCondition('e>=1||n>=2', v)).toBe(true);
+  });
 });
 
 describe('欄位清理', () => {

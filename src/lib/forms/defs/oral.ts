@@ -213,9 +213,23 @@ const publicRules: Rule[] = [
   { id: 'oral.sigConsent', type: 'signature', keys: ['oral.sigConsent'], required: true },
 ];
 
+/** 選項後面的說明欄：選了該選項就必填（條件與欄位顯示條件相同） */
+const STAFF_FOLLOW_UPS: Record<string, string> = {
+  'oral.resultOther': '請說明其他轉介原因',
+  'oral.noReasonOther': '請說明其他沒有接受複檢的理由',
+  'oral.clinDxOther': '請說明其他臨床診斷',
+  'oral.pathDxOther': '請說明其他病理診斷',
+  'oral.treatHospital': '請填寫治療醫院名稱及代碼',
+  'oral.refuseReason': '請填寫拒絕治療理由',
+  'oral.treatOther': '請說明其他治療',
+};
+
 const staffRules: Rule[] = [
   { id: 'oral.visit', type: 'rocdate', keys: dateKeys('oral.visit') },
   { id: 'oral.confirm', type: 'rocdate', keys: dateKeys('oral.confirm'), showIf: FOLLOWED },
+  ...Object.entries(STAFF_FOLLOW_UPS).map(
+    ([key, msg]): Rule => ({ id: key, type: 'text', keys: [key], required: true, msg, showIf: fields[key].showIf }),
+  ),
 ];
 
 export const oralDef: FormDef = {
@@ -230,6 +244,8 @@ export const oralDef: FormDef = {
     return {
       'oral.pay': '1',
       'oral.site': '2',
+      // 檢查醫師科別預選③經衛生福利部核可之其他科別專科醫師／專案許可之西醫師
+      'oral.dept': '3',
       'oral.clinic': `${HOSPITAL_NAME} ${HOSPITAL_CODE}`,
       'oral.visitY': today.y,
       'oral.visitM': today.m,

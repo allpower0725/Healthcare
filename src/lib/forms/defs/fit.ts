@@ -99,15 +99,26 @@ export const FIT_OPTIONS = {
   ],
 } satisfies Record<string, readonly Option[]>;
 
-/** 附表五之六的家人：代號、稱謂、最多填幾位罹癌年紀、列印表頭 */
-export const FIT_RELATIVES: readonly { value: string; label: string; max: number; head: string }[] = [
-  { value: 'Father', label: '父親', max: 1, head: '父親' },
-  { value: 'Mother', label: '母親', max: 1, head: '母親' },
-  { value: 'Child', label: '子女', max: 3, head: '子女' },
-  { value: 'Sib', label: '兄弟／姊妹', max: 3, head: '兄弟/姊妹' },
-  { value: 'Pat', label: '其他父系親屬', max: 3, head: '其他父系親屬*' },
-  { value: 'Mat', label: '其他母系親屬', max: 3, head: '其他母系親屬*' },
+/** 附表五之六的家人：代號、稱謂、是否可能多位（需填罹癌人數）、列印表頭 */
+export const FIT_RELATIVES: readonly { value: string; label: string; many: boolean; head: string }[] = [
+  { value: 'Father', label: '父親', many: false, head: '父親' },
+  { value: 'Mother', label: '母親', many: false, head: '母親' },
+  { value: 'Child', label: '子女', many: true, head: '子女' },
+  { value: 'Sib', label: '兄弟／姊妹', many: true, head: '兄弟/姊妹' },
+  { value: 'Pat', label: '其他父系親屬', many: true, head: '其他父系親屬*' },
+  { value: 'Mat', label: '其他母系親屬', many: true, head: '其他母系親屬*' },
 ];
+
+/** 罹癌人數填幾位就出現幾格罹癌年紀，最多 10 格；超過時填最年輕的 10 位 */
+export const FIT_AGE_SLOTS = 10;
+/** 紙本每類家人只有 3 格：超過 3 位時列最年輕的 3 位（原表單附註） */
+export const FIT_PRINT_AGES = 3;
+
+/** 依罹癌人數決定出現幾格罹癌年紀 */
+export function fitAgeSlots(count: string | string[] | undefined) {
+  const n = typeof count === 'string' && /^\d+$/.test(count) ? Number(count) : 0;
+  return Math.min(n, FIT_AGE_SLOTS);
+}
 
 /** 附表五之六的兩張家族罹癌表；其他癌症另填癌別 */
 export const FIT_ANNEX_TABLES = [
@@ -182,7 +193,10 @@ const staffDate = (prefix: string, showIf?: FieldSpec['showIf']): Record<string,
 });
 const dateKeys = (prefix: string) => [`${prefix}Y`, `${prefix}M`, `${prefix}D`] as const;
 
-/** 家族罹癌表：勾選家人，再填癌別、罹癌人數、罹癌年紀（皆選填） */
+/** 罹癌年紀第 i 格的顯示條件：父母只有一格；可能多位的家人依罹癌人數出現 */
+const ageShown = (k: string, many: boolean, i: number) => (many ? [`${k}N>=${i}`] : []);
+
+/** 家族罹癌表：勾選家人，再填癌別、罹癌人數、罹癌年紀（勾了的家人皆必填） */
 function annexTableFields(table: (typeof FIT_ANNEX_TABLES)[number]): Record<string, FieldSpec> {
   const shown = [...ANNEX_AGREED, table.when];
   const out: Record<string, FieldSpec> = {
@@ -197,10 +211,48 @@ function annexTableFields(table: (typeof FIT_ANNEX_TABLES)[number]): Record<stri
     const showIf = [...shown, `${table.key}Rel=${r.value}`];
     const k = `${table.key}${r.value}`;
     if (table.withType) out[`${k}Type`] = text('public', 12, { showIf });
-    if (r.max > 1) out[`${k}N`] = text('public', 2, { digits: true, showIf });
-    for (let i = 1; i <= r.max; i++) out[`${k}Age${i}`] = text('public', 3, { digits: true, showIf });
+    if (r.many) out[`${k}N`] = text('public', 2, { digits: true, showIf });
+    for (let i = 1; i <= (r.many ? FIT_AGE_SLOTS : 1); i++) {
+      out[`${k}Age${i}`] = text('public', 3, { digits: true, showIf: [...showIf, ...ageShown(k, r.many, i)] });
+    }
   }
   return out;
+}
+
+/** 家族罹癌表的必填：其他癌症的癌別、罹癌人數、每一格罹癌年紀（同一家人的年紀共用一個規則 id） */
+function annexTableRules(table: (typeof FIT_ANNEX_TABLES)[number]): Rule[] {
+  const shown = [...ANNEX_AGREED, table.when];
+  return FIT_RELATIVES.flatMap((r): Rule[] => {
+    const showIf = [...shown, `${table.key}Rel=${r.value}`];
+    const k = `${table.key}${r.value}`;
+    return [
+      ...(table.withType
+        ? [{ id: `${k}Type`, type: 'text', keys: [`${k}Type`], required: true, msg: '請填寫癌別', showIf } satisfies Rule]
+        : []),
+      ...(r.many
+        ? [
+            {
+              id: `${k}N`,
+              type: 'number',
+              keys: [`${k}N`],
+              required: true,
+              integer: true,
+              min: 1,
+              msg: '請填寫罹癌人數',
+              showIf,
+            } satisfies Rule,
+          ]
+        : []),
+      ...Array.from({ length: r.many ? FIT_AGE_SLOTS : 1 }, (_, i): Rule => ({
+        id: `${k}Ages`,
+        type: 'text',
+        keys: [`${k}Age${i + 1}`],
+        required: true,
+        msg: '請填寫每一位的罹癌年紀',
+        showIf: [...showIf, ...ageShown(k, r.many, i + 1)],
+      })),
+    ];
+  });
 }
 
 /** 衛教指引檢核表的一欄評值 */
@@ -290,8 +342,18 @@ const publicRules: Rule[] = [
   required('fit.famCrc'),
   required('fit.famCa'),
   required('fit.symptom'),
+  // 選了「有」或「已戒菸」後面的年齡欄必填
+  { id: 'fit.smokeAge', type: 'text', keys: ['fit.smokeAge'], required: true, msg: '請填寫開始吸菸年齡', showIf: 'fit.smoke=1' },
   required('fit.annexConsent', FIT_ANNEX),
   required('fit.smokeHabit', [...ANNEX_AGREED, 'fit.smoke=1']),
+  {
+    id: 'fit.quitAge',
+    type: 'text',
+    keys: ['fit.quitAge'],
+    required: true,
+    msg: '請填寫戒菸年齡',
+    showIf: [...ANNEX_AGREED, 'fit.smoke=1', 'fit.smokeHabit=1'],
+  },
   ...FIT_ANNEX_TABLES.map(
     (t): Rule => ({
       id: `${t.key}Rel`,
@@ -302,6 +364,7 @@ const publicRules: Rule[] = [
       showIf: [...ANNEX_AGREED, t.when],
     }),
   ),
+  ...FIT_ANNEX_TABLES.flatMap(annexTableRules),
   { id: 'fit.sigAnnex', type: 'signature', keys: ['fit.sigAnnex'], required: true, showIf: FIT_ANNEX },
   { id: 'fit.sigConsent', type: 'signature', keys: ['fit.sigConsent'], required: true },
 ];
@@ -336,6 +399,13 @@ export const fitDef: FormDef = {
       'fit.edu1D': today.d,
       'fit.edu1Name': text('profile.name'),
       'fit.edu1Pid': text('profile.idNo'),
+      // 評值（一）預選：步驟一確認篩檢資格、步驟二全部、步驟三已說明危險因子、步驟四衛教說明示意圖、步驟五、六
+      'fit.edu1S1': ['age'],
+      'fit.edu1S2': ['purpose', 'method', 'body', 'report'],
+      'fit.edu1S3': ['risk'],
+      'fit.edu1S4': ['chart'],
+      'fit.edu1S5': ['1'],
+      'fit.edu1S6': ['1'],
       // 附表不適用時，送出前清理會清掉
       'fit.ivY': today.y,
       'fit.ivM': today.m,

@@ -24,9 +24,11 @@ describe('列印表單共用版面', () => {
     expect([...glyphs].sort()).toEqual(['_', '□']);
   });
 
-  it('勞工健檢紀錄除主標題外不用粗體，原稿粗框勾選框也改為一般勾選框', () => {
+  it('勞工健檢紀錄只有主標題與一～六大項標題用粗體，原稿粗框勾選框也改為一般勾選框', () => {
     const template = readFileSync('public/forms/labor-template.svg', 'utf8');
-    expect(template).not.toContain('font-weight');
+    const bold = [...template.matchAll(/<text [^>]*font-weight="700"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+    expect(bold).toEqual(['一、基本資料', '二、作業經歷', '三、檢查時期（原因）：', '四、既往病史', '五、生活習慣', '六、自覺症狀：']);
+    expect(template.match(/font-weight/g)).toHaveLength(bold.length);
     expect(template).not.toMatch(/<path transform=/);
     const [record] = pages(renderToStaticMarkup(<LaborPrint data={laborPublicSample()} />));
     const values = record.slice(record.indexOf('<svg class="labor-print-values"'));

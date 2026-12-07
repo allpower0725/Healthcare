@@ -3,7 +3,7 @@ import type { FormValues } from '@/db/schema';
 import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { ageOn, rocToIso, todayIsoTaipei, todayRoc } from '../format';
-import { HOSPITAL_CODE, HOSPITAL_NAME } from '../hospital';
+import { HOSPITAL_ADDRESS, HOSPITAL_CODE, HOSPITAL_NAME } from '../hospital';
 import {
   type Option,
   optionValues,
@@ -352,7 +352,23 @@ const publicRules: Rule[] = [
     showIf: 'adult.dx=other',
   },
   { id: 'adult.med', type: 'choice', keys: ['adult.med'], required: true },
+  {
+    id: 'adult.medCause',
+    type: 'text',
+    keys: ['adult.medCause'],
+    required: true,
+    msg: '請填寫因為什麼疾病服藥',
+    showIf: 'adult.med=1',
+  },
   { id: 'adult.fam', type: 'multi', keys: ['adult.fam'], required: true, msg: PICK_ONE },
+  {
+    id: 'adult.famCancer',
+    type: 'text',
+    keys: ['adult.famCancer'],
+    required: true,
+    msg: '請填寫家人罹患的癌症名稱',
+    showIf: 'adult.fam=cancer',
+  },
   {
     id: 'adult.famOther',
     type: 'text',
@@ -433,8 +449,13 @@ export const adultDef: FormDef = {
       'adult.s1M': today.m,
       'adult.s1D': today.d,
       'adult.org': `${HOSPITAL_NAME} ${HOSPITAL_CODE}`,
+      // 健康諮詢預選規律運動、維持正常體重、健康飲食、慢性疾病風險評估
+      'adult.counsel': ['exercise', 'weight', 'diet', 'risk'],
       // 咳嗽症狀預設為民眾第五題的回答（選項代碼相同）
       'adult.resCough': typeof cough === 'string' ? cough : '',
+      // 雙軌作業的第二階段服務機構預設為本院
+      'adult.dualOrg': `${HOSPITAL_NAME} ${HOSPITAL_CODE}`,
+      'adult.dualAddr': HOSPITAL_ADDRESS,
     };
   },
 };

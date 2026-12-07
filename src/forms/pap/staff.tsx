@@ -169,11 +169,10 @@ export function PapStaff() {
         <div className="signer" role="group" aria-label="Cytotechnologist">
           <p className="sub__title">Cytotechnologist</p>
           <SignatureField name="pap.sigCt" signer="Cytotechnologist" />
-          <div className="inline-fields">
-            <span className="affix">
-              <span className="affix__text">代碼</span>
-              <TextInput name="pap.ctCode" maxLength={2} uppercase ariaLabel="Cytotechnologist 代碼" />
-            </span>
+          <div className="grid2">
+            <Field label="代碼" htmlFor="s-ct-code">
+              <TextInput name="pap.ctCode" id="s-ct-code" maxLength={2} uppercase ariaLabel="Cytotechnologist 代碼" />
+            </Field>
           </div>
         </div>
         <div className="signer" role="group" aria-label="Cytopathologist">
@@ -182,11 +181,11 @@ export function PapStaff() {
             Cytopathologist
           </p>
           <SignatureField name="pap.sigCp" signer="Cytopathologist" />
-          <div className="inline-fields">
-            <span className="affix">
-              <span className="affix__text">代碼</span>
-              <TextInput name="pap.cpCode" maxLength={2} uppercase ariaLabel="Cytopathologist 代碼" />
-            </span>
+          {/* 代碼與確診日期並排，標題、輸入框各自對齊同一水平線 */}
+          <div className="grid2">
+            <Field label="代碼" htmlFor="s-cp-code">
+              <TextInput name="pap.cpCode" id="s-cp-code" maxLength={2} uppercase ariaLabel="Cytopathologist 代碼" />
+            </Field>
             <Field rule="pap.cpDate" role="group" label={<><Req />確診日期</>}>
               <RocDateInputs prefix="pap.cp" label="確診日期" precision="monthday" />
             </Field>

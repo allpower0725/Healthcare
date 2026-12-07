@@ -261,6 +261,8 @@ html[data-font-size="xl"] .ppf .intro__art { width: clamp(88px, 24vw, 168px); }
 /* ---------- 欄位 ---------- */
 
 .ppf .field { margin-top: 1.2rem; }
+/* 選項後面的說明欄：緊接在選項下方，只多出錯誤訊息 */
+.ppf .field.field--sub { margin-top: 0; }
 .ppf .field__label { display: block; margin: 0 0 .45rem; font-weight: 700; line-height: 1.45; }
 .ppf .field__label-sub { font-weight: 400; font-size: .875em; color: var(--muted); }
 .ppf .field__row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
@@ -614,6 +616,10 @@ html[data-font-size="xl"] .ppf .intro__art { width: clamp(88px, 24vw, 168px); }
 .ppf .btn--danger:not(:disabled):hover { background: var(--danger-soft); border-color: var(--danger); }
 .ppf .btn--danger:disabled { border-color: var(--line); color: #d99a93; }
 .ppf .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5em), 1fr)); gap: 0 .75rem; }
+/* 並排欄位的標題、輸入框、說明、錯誤各占一列：標題換行時，同列的輸入框仍在同一水平線 */
+@supports (grid-template-rows: subgrid) {
+  .ppf .grid2 > .field { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; }
+}
 .ppf .req { color: var(--danger); font-weight: 700; }
 
 .ppf .sub { margin-top: .7rem; padding: .75rem; border-radius: var(--radius-sm); background: #fffaf0; border: 1px solid #f3e4c4; }
@@ -729,11 +735,14 @@ html[data-font-size="xl"] .ppf .intro__art { width: clamp(88px, 24vw, 168px); }
 .ppf .step--annex .step__no { font-size: .8rem; }
 .ppf .famrow { margin-top: .6rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
 .ppf .famrow__title { margin: 0; font-weight: 700; }
-.ppf .famrow .inline-fields { margin-top: .45rem; }
+.ppf .famrow .inline-fields { margin-top: .45rem; align-items: flex-start; }
+.ppf .famrow .inline-fields > .field { margin-top: 0; }
+.ppf .famrow .field__error { margin-top: .35rem; }
 .ppf .ages { display: flex; flex-direction: column; flex-basis: 100%; gap: .3rem; }
-.ppf .ages__inputs { display: flex; gap: .4rem; }
+.ppf .ages > .field__label { margin: 0; font-weight: 400; color: var(--muted); }
+.ppf .ages > .field__hint, .ppf .ages > .field__error { margin-top: 0; }
+.ppf .ages__inputs { display: flex; flex-wrap: wrap; gap: .4rem; }
 .ppf .ages .input { width: 3.6em; text-align: center; padding-left: .2rem; padding-right: .2rem; }
-.ppf .ages__unit { color: var(--muted); }
 
 /* ---------- 頁尾、提示 ---------- */
 

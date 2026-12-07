@@ -76,14 +76,14 @@ export function AdultPublic({ prefilled }: { prefilled: boolean }) {
         <Field rule="adult.med" className="q" role="radiogroup" label="是否長期服藥？" validateOnBlur={false}>
           <Choices name="adult.med" options={O.med} />
           <ShowIf when="adult.med=1">
-            <div className="field">
+            <Field rule="adult.medCause">
               <TextInput
                 name="adult.medCause"
                 maxLength={20}
-                placeholder="因為什麼疾病服藥（選填）"
-                ariaLabel="長期服藥的病因（選填）"
+                placeholder="因為什麼疾病服藥"
+                ariaLabel="長期服藥的病因"
               />
-            </div>
+            </Field>
           </ShowIf>
         </Field>
 
@@ -96,13 +96,14 @@ export function AdultPublic({ prefilled }: { prefilled: boolean }) {
         >
           <Checks name="adult.fam" options={O.family} />
           <ShowIf when="adult.fam=cancer">
-            <div className="inline-fields">
-              <span className="affix affix--wide">
-                <span className="affix__text">癌症名稱</span>
-                <TextInput name="adult.famCancer" maxLength={12} ariaLabel="家族史癌症名稱（選填）" />
-                <span className="opt">選填</span>
-              </span>
-            </div>
+            <Field rule="adult.famCancer" className="field--sub">
+              <div className="inline-fields">
+                <span className="affix affix--wide">
+                  <span className="affix__text">癌症名稱</span>
+                  <TextInput name="adult.famCancer" maxLength={12} ariaLabel="家族史癌症名稱" />
+                </span>
+              </div>
+            </Field>
           </ShowIf>
           <ShowIf when="adult.fam=other">
             <Field rule="adult.famOther">

@@ -44,9 +44,10 @@ export function useFormState(def: FormDef, initial: FormValues, options: Options
   );
 
   const validate = useCallback((ruleId: string) => {
-    const rule = opts.current.rules.find((r) => r.id === ruleId);
-    if (!rule) return;
-    const message = validateRules([rule], latest.current)[ruleId];
+    // 同一 id 可有多條規則（例：依人數出現的多格罹癌年紀），一併驗證
+    const rules = opts.current.rules.filter((r) => r.id === ruleId);
+    if (rules.length === 0) return;
+    const message = validateRules(rules, latest.current)[ruleId];
     setErrors((prev) => {
       if (message === prev[ruleId]) return prev;
       const next = { ...prev };

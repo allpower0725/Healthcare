@@ -32,14 +32,14 @@ describe('列印表單共用版面', () => {
     expect(values).not.toMatch(/font-weight|<b>|<strong>/);
   });
 
-  it('七張表單每頁右上角都有病歷號填寫欄；勞工健檢紀錄頁除外', () => {
+  it('六張表單每頁右上角都有病歷號填寫欄；勞工健檢各頁都不加', () => {
     for (const formId of FORM_IDS) {
       const Print = getFormPrint(formId)!;
       const data = formId === 'labor' ? { ...laborPublicSample(), 'labor.uploadConsent': 'Y' } : formId === 'fit' ? fitPublicSample() : {};
       const all = pages(renderToStaticMarkup(<Print data={data} />));
-      expect(all.length, formId).toBeGreaterThan(0);
+      expect(all.length, formId).toBeGreaterThanOrEqual(formId === 'labor' ? 2 : 1); // 勞工健檢含資料上傳同意書頁
       for (const page of all) {
-        const expected = formId === 'labor' && page.includes('/forms/labor-template.svg') ? 0 : 1;
+        const expected = formId === 'labor' ? 0 : 1;
         expect(page.match(/<p class="ps-mrn">病歷號：<span class="ps-mrn__line"><\/span><\/p>/g) ?? [], formId).toHaveLength(expected);
       }
     }

@@ -15,7 +15,7 @@ const WORDMARKS = Array.from({ length: 9 }, (_, row) => row - 4).flatMap((row) =
   })),
 );
 
-/** 依 A4 向量底稿的重排座標套印；紀錄頁不加病歷號欄。 */
+/** 依 A4 向量底稿的重排座標套印；勞工健檢各頁都不加病歷號欄。 */
 export function LaborPrint({ data }: { data: PrintData }) {
   return <div className="ps ps--labor">
     <section className="ps-page" aria-label={`${LABOR_PRINT_TITLE}（${HOSPITAL_NAME}）`}>

@@ -2,6 +2,7 @@
 import { Fragment } from 'react';
 import { type PrintData, printKit } from '@/components/forms/print-kit';
 import {
+  ADULT_DEPRESSION,
   ADULT_LABS,
   ADULT_LABS2,
   ADULT_OPTIONS,
@@ -53,15 +54,24 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
     ));
   const [dx1, dx2] = [ADULT_OPTIONS.diseases.slice(0, 6), ADULT_OPTIONS.diseases.slice(6)];
   const [fam1, fam2] = [ADULT_OPTIONS.family.slice(0, 5), ADULT_OPTIONS.family.slice(5)];
+  /** 身體檢查：項目名稱與勾選框各佔固定欄，讓起點上下對齊 */
   const exam = ([code, name]: readonly [string, string]) => (
     <Fragment key={code}>
-      {name}：<Cb k={`adult.ex_${code}`} v="1" />
-      無明顯異常
-      <Cb k={`adult.ex_${code}`} v="2" />
-      異常：
-      <Fill k={`adult.ex_${code}Note`} w="12mm" />{' '}
+      <td>{name}：</td>
+      <td>
+        <Cb k={`adult.ex_${code}`} v="1" />
+        無明顯異常
+        <Cb k={`adult.ex_${code}`} v="2" />
+        異常：
+        <Fill k={`adult.ex_${code}Note`} w="12mm" />
+      </td>
     </Fragment>
   );
+  const examRows: (readonly [string, string])[][] = [
+    [['chest', '胸　　部'], ['heart', '心臟聽診']],
+    [['lung', '呼吸聽診'], ['abd', '腹　　部']],
+    [['limb', '四　　肢']],
+  ];
   const lab = ([code, name, unit]: readonly [string, string, string]) => (
     <p className="pa-ind" key={code}>
       {name}：<Fill k={`adult.${code}`} w="12mm" />
@@ -292,6 +302,23 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
                 </p>
               </td>
             </tr>
+            <tr>
+              <th>憂鬱檢測</th>
+              <td className="pa-np">
+                <table className="pa-grid pa-dep">
+                  <tbody>
+                    {ADULT_DEPRESSION.map((q, i) => (
+                      <tr key={q.key}>
+                        <td>
+                          {['一', '二'][i]}、{q.title}
+                        </td>
+                        <td>{cbs(q.key, q.options)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </td>
+            </tr>
           </tbody>
         </table>
 
@@ -334,23 +361,35 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
                   異常：{cbs('adult.entAbn', ADULT_STAFF.entAbn)}
                 </p>
                 <p>頸部</p>
-                <p className="pa-ind">
-                  淋巴腺腫大：<Cb k="adult.lymph" v="Y" />有 <Cb k="adult.lymph" v="N" />無　　甲狀腺腫大：
-                  <Cb k="adult.thyroid" v="Y" />有 <Cb k="adult.thyroid" v="N" />無
-                </p>
-                <p>
-                  {exam(['chest', '胸　部'])}
-                  {exam(['heart', '心臟聽診'])}
-                </p>
-                <p>
-                  {exam(['lung', '呼吸聽診'])}
-                  {exam(['abd', '腹　部'])}
-                </p>
-                <p>
-                  {exam(['limb', '四　肢'])}
-                  其他異常：
-                  <Fill k="adult.otherAbn" w="40mm" />
-                </p>
+                <table className="pa-grid pa-exam">
+                  <colgroup>
+                    <col style={{ width: '21mm' }} />
+                    <col style={{ width: '62mm' }} />
+                    <col style={{ width: '21mm' }} />
+                    <col />
+                  </colgroup>
+                  <tbody>
+                    <tr>
+                      <td>淋巴腺腫大：</td>
+                      <td>{cbs('adult.lymph', ADULT_STAFF.yesNo)}</td>
+                      <td>甲狀腺腫大：</td>
+                      <td>{cbs('adult.thyroid', ADULT_STAFF.yesNo)}</td>
+                    </tr>
+                    {examRows.map((row) => (
+                      <tr key={row[0][0]}>
+                        {row.map(exam)}
+                        {row.length === 1 && (
+                          <>
+                            <td>其他異常：</td>
+                            <td>
+                              <Fill k="adult.otherAbn" w="40mm" />
+                            </td>
+                          </>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </td>
             </tr>
           </tbody>

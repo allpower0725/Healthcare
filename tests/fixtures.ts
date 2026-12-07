@@ -69,6 +69,8 @@ export function adultPublicSample(): Record<string, string | string[]> {
     'adult.betel': '1',
     'adult.exercise': '2',
     'adult.cough': '2',
+    'adult.depress1': '1',
+    'adult.depress2': '2',
   };
 }
 

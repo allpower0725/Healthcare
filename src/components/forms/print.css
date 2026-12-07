@@ -3,9 +3,11 @@
    螢幕上以 A4 尺寸預覽；選取的選項以外框圈選（不依賴「背景圖形」列印設定）
    ========================================================= */
 
+/* 全系統列印一律使用標楷體；未安裝時改用系統楷體 */
 .ps {
+  --ps-kai: "DFKai-SB", "BiauKai", "標楷體", "TW-Kai", "Kaiti TC", "STKaiti", "KaiTi", serif;
   color: #000;
-  font-family: "Times New Roman", "PMingLiU", "新細明體", "MingLiU", "LiSong Pro", "Songti TC", serif;
+  font-family: var(--ps-kai);
   font-size: 10pt;
   line-height: 1.36;
 }
@@ -17,17 +19,29 @@
   min-height: 297mm;
   margin: 0 auto 16px;
   padding: 8mm 10mm 7mm;
+  position: relative;
   background: #fff;
   box-shadow: var(--shadow);
 }
+/* 每頁最右上角：「病歷號：」＋約 12 字寬的空白填寫線（印表機邊界外留約 4mm） */
+.ps-page::before, .ps-page::after {
+  position: absolute;
+  top: 3.6mm;
+  z-index: 2;
+  font-size: 10pt;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.ps-page::before { content: "病歷號："; right: calc(6mm + 12em); }
+.ps-page::after { content: ""; right: 6mm; width: 12em; height: 1.3em; border-bottom: .6pt solid #000; }
 
 /* 勞工健康檢查：原稿向量底圖與填寫內容使用同一座標系。 */
 .ps--labor .ps-page { position: relative; height: 297mm; padding: 0; overflow: hidden; }
 .labor-print-template, .labor-print-values { position: absolute; inset: 0; width: 100%; height: 100%; }
-.labor-print-values { font-family: "PMingLiU", "新細明體", "MingLiU", serif; fill: #000; }
+.labor-print-values { font-family: var(--ps-kai); fill: #000; }
 .labor-print-watermark { position: absolute; top: 50%; left: 50%; width: 140mm; height: auto; transform: translate(-50%, -50%); opacity: .3; }
+.labor-print-name-watermark { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--ps-kai); font-size: 20px; letter-spacing: 2px; fill: #6b7680; opacity: .14; text-anchor: middle; dominant-baseline: central; }
 .labor-print-heading {
-  font-family: "MingLiU", "PMingLiU", "Songti TC", "Noto Serif CJK TC", "Noto Serif TC", serif;
   font-weight: 400;
   fill: #0a0a0a;
 }
@@ -36,7 +50,6 @@
 .ps-title {
   margin: 0 0 3mm;
   text-align: center;
-  font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "STKaiti", serif;
   font-size: 16pt;
   font-weight: 700;
   letter-spacing: .03em;
@@ -44,7 +57,6 @@
 .ps-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7mm; }
 .ps-h {
   margin: 1.4mm 0 .4mm;
-  font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "STKaiti", serif;
   font-size: 11pt;
   font-weight: 700;
 }
@@ -168,6 +180,7 @@
 /* ---------- 成人預防保健：兩頁表格式紙本，紅框內為服務對象填寫的欄位 ---------- */
 .ps--adult { font-size: 9.5pt; line-height: 1.33; }
 .ps--adult .ps-title { margin: 0 0 1.2mm; }
+.ps--adult .ps-page + .ps-page { padding-top: 11mm; }
 .ps--adult .ps-cb { margin: 0 .4mm 0 1mm; }
 .pa-annex { margin: 0 0 .5mm 4mm; font-size: 10pt; }
 .pa-dates { display: flex; gap: 20mm; font-weight: 700; }
@@ -193,6 +206,14 @@
 .pa-in .ps-cells > i { width: 4.6mm; height: 5mm; line-height: 4.8mm; border-style: dashed; }
 .pa-in .ps-cb { margin-left: 0; }
 .pa-addr p { line-height: 1.6; }
+/* 無框線的對齊表格：憂鬱檢測、身體檢查（頸部以下） */
+.pa-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.pa-grid td { padding: 0; border: 0; vertical-align: baseline; white-space: nowrap; }
+.pa-grid .ps-cb { margin-left: 0; }
+.pa-grid .ps-cb ~ .ps-cb { margin-left: 1.4mm; }
+.pa-exam { margin-left: 1em; width: calc(100% - 1em); }
+.pa-dep td { padding: .4mm 1.5mm; }
+.pa-dep td:last-child { width: 26mm; }
 .pa-ind { padding-left: 1em; }
 .pa-ind2 { padding-left: 2em; }
 .pa-vert { display: block; margin: 0 auto; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 3mm; }
@@ -229,7 +250,7 @@
 .ps--pap { font-size: 9.8pt; line-height: 1.34; }
 .ps--pap .ps-title { margin: 0; font-size: 15pt; }
 .pp-head { position: relative; }
-.pp-annex { position: absolute; left: 0; bottom: .6mm; font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "STKaiti", serif; font-size: 10pt; }
+.pp-annex { position: absolute; left: 0; bottom: .6mm; font-size: 10pt; }
 .pp-fund { margin: 0 0 1.2mm; text-align: right; font-size: 7.5pt; }
 .pp-na { padding-left: 1em; }
 .pp-na.ps-q { padding-left: 2.5em; }
@@ -281,7 +302,7 @@
 .pf-sec { margin-top: 1.4mm; }
 .pf-sec .ps-boxed { font-size: 10.5pt; }
 .pf-row { display: flex; justify-content: space-between; gap: 4mm; }
-.pf-check td, .pf-check th { padding: 1.6mm 2mm; line-height: 1.6; }
+.pf-check td, .pf-check th { padding: 1.6mm 2mm; font-size: calc(10pt + 2px); line-height: 1.6; }
 .pf-check td:first-child { width: 26%; }
 .pf-fam { margin: 1mm 0 3mm; font-size: 9pt; }
 .pf-fam th, .pf-fam td { height: 7mm; padding: .5mm 1mm; }

@@ -1,5 +1,5 @@
 // 共用資料字典的中文名稱與選項；key 和選項代碼由產生器核對實際表單定義。
-import { ADULT_BEHAVIORS, ADULT_EXAMS, ADULT_LABS, ADULT_LABS2, ADULT_OPTIONS, ADULT_RESULTS, ADULT_RISKS, ADULT_STAFF, resultOptions } from '../../src/lib/forms/defs/adult';
+import { ADULT_BEHAVIORS, ADULT_DEPRESSION, ADULT_EXAMS, ADULT_LABS, ADULT_LABS2, ADULT_OPTIONS, ADULT_RESULTS, ADULT_RISKS, ADULT_STAFF, resultOptions } from '../../src/lib/forms/defs/adult';
 import { FIT_ANNEX_TABLES, FIT_CHECKLIST, FIT_OPTIONS, FIT_RELATIVES } from '../../src/lib/forms/defs/fit';
 import { HP_FAMILY, HP_LIFESTYLE, HP_OPTIONS } from '../../src/lib/forms/defs/hp';
 import { HPV_QUESTIONS, HPV_STAFF_OPTIONS } from '../../src/lib/forms/defs/hpv';
@@ -42,7 +42,7 @@ options('profile.', {
   addrCounty: TW_COUNTIES.map((v) => [v, v]), regCounty: TW_COUNTIES.map((v) => [v, v]),
 });
 
-for (const q of [...HPV_QUESTIONS, ...PAP_QUESTIONS, ...ADULT_BEHAVIORS, ...HP_LIFESTYLE]) {
+for (const q of [...HPV_QUESTIONS, ...PAP_QUESTIONS, ...ADULT_BEHAVIORS, ...ADULT_DEPRESSION, ...HP_LIFESTYLE]) {
   fieldLabels[q.key] = q.title;
   fieldOptions[q.key] = q.options;
 }

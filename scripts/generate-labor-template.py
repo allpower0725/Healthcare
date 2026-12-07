@@ -156,6 +156,39 @@ def glyph_position(glyph):
 def move_glyph(glyph, matrix, x, y):
     glyph.set('transform', f'matrix({",".join(matrix)},{x:.4f},{y:.4f})')
 
+# 原稿字形改為真正的標楷體文字（逐字放在原字元原點，避免字寬差異累積位移）；
+# 底線「_」與勾選框「□」保留原向量，讓套印值與勾選記號仍對齊原框線。
+KAI = "'DFKai-SB', 'BiauKai', '標楷體', 'TW-Kai', 'Kaiti TC', 'STKaiti', 'KaiTi', serif"
+KEEP_VECTOR = {'_', '□'}
+# 原稿以 Type3 字形（Unnamed-T3）畫出粗體的段落標題與「□以上皆無」；SVG 中是沒有 data-text 的路徑，
+# 依字元原點對回 PDF 文字。
+bold_chars = [
+    (c['origin'], c['c'], span['size'])
+    for block in page.get_text('rawdict')['blocks'] for line in block.get('lines', [])
+    for span in line['spans'] if span['font'] == 'Unnamed-T3' for c in span['chars']
+]
+
+def bold_char_at(x, y):
+    found = [(char, size) for (cx, cy), char, size in bold_chars if abs(cx - x) < .1 and abs(cy - y) < .1]
+    assert len(found) == 1, (x, y, found)
+    return found[0]
+
+def emit_glyph(glyph, matrix, x, y, source_x, source_y):
+    char, size, bold = glyph.get('data-text'), matrix[0], False
+    if char is None:
+        char, size = bold_char_at(source_x, source_y)
+        size, bold = f'{size:g}', True
+    if not char.strip():
+        return
+    if char in KEEP_VECTOR:
+        move_glyph(glyph, matrix, x, y)
+        svg.append(glyph)
+        return
+    attrs = {'x': f'{x:.3f}', 'y': f'{y:.3f}', 'font-size': size}
+    if bold:
+        attrs['font-weight'] = '700'
+    ET.SubElement(svg, svg_ns + 'text', attrs).text = char
+
 # 去掉原標誌圖片與白色底層，讓院徽浮水印可以畫在文字的正下方。
 # 原 PDF 的裁切框以舊的欄位邊界為準，重排後移除該裁切。
 defs, background, logo, *content = list(svg)
@@ -193,13 +226,11 @@ for glyph in glyphs:
     elif row == 111 and glyph.get('data-text') == '、':
         x += 5.3
     new_x, new_y = layout_position(x, y)
-    move_glyph(glyph, matrix, new_x, new_y)
-    svg.append(glyph)
+    emit_glyph(glyph, matrix, new_x, new_y, *glyph_position(glyph)[1:])
 
 sleep_label_x, sleep_y = layout_position(82.317, 617.95938)
 sleep_suffix_x, _ = layout_position(342.315, 617.95938)
-sleep_font = {'font-family': 'Microsoft JhengHei, PingFang TC, Noto Sans CJK TC, sans-serif',
-              'font-size': '11', 'font-weight': '700'}
+sleep_font = {'font-size': '11', 'font-weight': '700'}
 ET.SubElement(svg, svg_ns + 'text', {
     **sleep_font, 'x': f'{sleep_label_x:.3f}', 'y': f'{sleep_y:.3f}',
     'textLength': '227', 'lengthAdjust': 'spacingAndGlyphs',
@@ -223,6 +254,32 @@ for check in checks:
     x, y = layout_position(check['x'], check['y'])
     check.update(x=round(x, 3), y=round(y, 3))
 
+# 原稿的全形標點（如「（」「：」）是比例寬度；標楷體為全形寬，會壓到下一字。
+# 同一列中，字距小於字級的全形字以 textLength 壓縮到原本的字寬。
+def char_box(el):
+    if el.tag == svg_ns + 'text':
+        return float(el.get('x')), float(el.get('y'))
+    _, x, y = glyph_position(el)
+    return x, y
+rows = {}
+for el in svg:
+    if el.tag in (svg_ns + 'text', svg_ns + 'use') and (el.tag == svg_ns + 'use' or len(el.text or '') == 1):
+        x, y = char_box(el)
+        rows.setdefault(round(y, 1), []).append((x, el))
+for row in rows.values():
+    row.sort(key=lambda item: item[0])
+    for (x, el), (next_x, _) in zip(row, row[1:]):
+        if el.tag != svg_ns + 'text' or ord(el.text) < 0x2000:
+            continue
+        advance = next_x - x
+        if 0 < advance < float(el.get('font-size')) * .95:
+            el.set('textLength', f'{advance:.3f}')
+            el.set('lengthAdjust', 'spacingAndGlyphs')
+
+# 只留仍被引用的向量字形，並在根節點指定標楷體（SVG 以 <img> 載入，只能使用系統字型）。
+used = {el.get('{http://www.w3.org/1999/xlink}href', '')[1:] for el in svg.iter(svg_ns + 'use')}
+defs[:] = [d for d in defs if d.get('id') in used or d.tag != svg_ns + 'path']
+svg.set('font-family', KAI)
 ET.ElementTree(svg).write(out, encoding='utf-8', xml_declaration=True)
 ts = '// 依原 PDF 字元座標重排（單位 pt，原稿 596×842）；與 labor-template.svg 同步產生。\n'
 ts += 'export const LABOR_PRINT_TEXT = '+json.dumps(texts,ensure_ascii=False,indent=2)+' as const;\n'

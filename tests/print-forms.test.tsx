@@ -23,25 +23,37 @@ describe('列印表單共用版面', () => {
     expect([...glyphs].sort()).toEqual(['_', '□']);
   });
 
-  it('七張表單每頁右上角都有病歷號填寫欄', () => {
+  it('勞工健檢紀錄除主標題外不用粗體，原稿粗框勾選框也改為一般勾選框', () => {
+    const template = readFileSync('public/forms/labor-template.svg', 'utf8');
+    expect(template).not.toContain('font-weight');
+    expect(template).not.toMatch(/<path transform=/);
+    const [record] = pages(renderToStaticMarkup(<LaborPrint data={laborPublicSample()} />));
+    const values = record.slice(record.indexOf('<svg class="labor-print-values"'));
+    expect(values).not.toMatch(/font-weight|<b>|<strong>/);
+  });
+
+  it('七張表單每頁右上角都有病歷號填寫欄；勞工健檢紀錄頁除外', () => {
     for (const formId of FORM_IDS) {
       const Print = getFormPrint(formId)!;
       const data = formId === 'labor' ? { ...laborPublicSample(), 'labor.uploadConsent': 'Y' } : formId === 'fit' ? fitPublicSample() : {};
       const all = pages(renderToStaticMarkup(<Print data={data} />));
       expect(all.length, formId).toBeGreaterThan(0);
       for (const page of all) {
-        expect(page.match(/<p class="ps-mrn">病歷號：<span class="ps-mrn__line"><\/span><\/p>/g), formId).toHaveLength(1);
+        const expected = formId === 'labor' && page.includes('/forms/labor-template.svg') ? 0 : 1;
+        expect(page.match(/<p class="ps-mrn">病歷號：<span class="ps-mrn__line"><\/span><\/p>/g) ?? [], formId).toHaveLength(expected);
       }
     }
   });
 
-  it('勞工健檢紀錄移除院名副標，改為斜 45 度重複浮水印', () => {
+  it('勞工健檢紀錄移除院名副標，改為斜 45 度重複的粗體浮水印', () => {
     const [record] = pages(renderToStaticMarkup(<LaborPrint data={laborPublicSample()} />));
     const heading = record.slice(record.indexOf('<g class="labor-print-heading"'));
     expect(heading.slice(0, heading.indexOf('</g>'))).not.toContain('烏日澄清醫院');
     const wordmark = record.slice(record.indexOf('<svg class="labor-print-wordmark"'), record.indexOf('</svg>') + 6);
     expect(wordmark).toContain('aria-hidden="true"');
     expect(wordmark).toContain('transform="rotate(-45 298 421)"');
+    expect(wordmark).toContain('font-weight="700"');
+    expect(record).not.toContain('ps-mrn');
     expect(wordmark.match(/>烏日澄清醫院<\/text>/g)!.length).toBeGreaterThan(20);
   });
 

@@ -1,11 +1,11 @@
-import { MedicalRecordNo, type PrintData } from '@/components/forms/print-kit';
+import { type PrintData } from '@/components/forms/print-kit';
 import { HOSPITAL_NAME } from '@/lib/forms/hospital';
 import { LABOR_PRINT_CHECKS, LABOR_PRINT_TEXT } from './print-layout';
 import { LaborUploadPrint } from './upload-print';
 
 const LABOR_PRINT_TITLE = '勞工一般體格及健康檢查紀錄';
 
-/** 院名斜 45 度重複排列的浮水印座標（以頁面中心旋轉，涵蓋整張 A4）。 */
+/** 院名斜 45 度重複排列的粗體浮水印座標（以頁面中心旋轉，涵蓋整張 A4）。 */
 const WORDMARK_STEP_X = 200;
 const WORDMARK_STEP_Y = 120;
 const WORDMARKS = Array.from({ length: 9 }, (_, row) => row - 4).flatMap((row) =>
@@ -15,18 +15,17 @@ const WORDMARKS = Array.from({ length: 9 }, (_, row) => row - 4).flatMap((row) =
   })),
 );
 
-/** 依 A4 向量底稿的重排座標套印。 */
+/** 依 A4 向量底稿的重排座標套印；紀錄頁不加病歷號欄。 */
 export function LaborPrint({ data }: { data: PrintData }) {
   return <div className="ps ps--labor">
     <section className="ps-page" aria-label={`${LABOR_PRINT_TITLE}（${HOSPITAL_NAME}）`}>
       <svg className="labor-print-wordmark" viewBox="0 0 596 842" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <g transform="rotate(-45 298 421)" textAnchor="middle" fontSize="20" letterSpacing="2">
+        <g transform="rotate(-45 298 421)" textAnchor="middle" fontSize="20" fontWeight="700" letterSpacing="2">
           {WORDMARKS.map(({ x, y }) => <text key={`${x}-${y}`} x={x} y={y}>{HOSPITAL_NAME}</text>)}
         </g>
       </svg>
       <img className="labor-print-watermark" src="/brand/hospital-mark.svg" alt="" />
       <img className="labor-print-template" src="/forms/labor-template.svg" alt={`${LABOR_PRINT_TITLE}表格`} />
-      <MedicalRecordNo />
       <svg className="labor-print-values" viewBox="0 0 596 842" xmlns="http://www.w3.org/2000/svg" aria-label="標題與填寫內容">
         <g className="labor-print-heading" textAnchor="middle">
           <text x="298" y="54" fontSize="23.5" textLength="317.5">{LABOR_PRINT_TITLE}</text>

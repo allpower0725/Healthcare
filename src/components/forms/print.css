@@ -44,7 +44,7 @@
 .labor-print-template, .labor-print-values, .labor-print-wordmark { position: absolute; inset: 0; width: 100%; height: 100%; }
 .labor-print-values { fill: #000; }
 .labor-print-watermark { position: absolute; top: 50%; left: 50%; width: 140mm; height: auto; transform: translate(-50%, -50%); opacity: .3; }
-.labor-print-wordmark { fill: #5f6b76; opacity: .13; }
+.labor-print-wordmark { fill: #46505b; opacity: .2; }
 .labor-print-heading { font-weight: 400; fill: #0a0a0a; }
 .labor-upload-signature { position: absolute; object-fit: contain; }
 

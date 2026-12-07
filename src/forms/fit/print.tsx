@@ -1,7 +1,7 @@
 // 糞便潛血檢查（依原紙本格式，A4）：第 1 頁檢查紀錄結果表單、第 2 頁衛教指引檢核表、
 // 第 3 頁大腸癌篩檢家族史及吸菸習慣資料表（附表五之六；吸菸或家族史任一項為「有」才列印）
 import { Fragment, type ReactNode } from 'react';
-import { type PrintData, printKit } from '@/components/forms/print-kit';
+import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 import type { FormValues } from '@/db/schema';
 import { FIT_ANNEX, FIT_ANNEX_TABLES, FIT_CHECKLIST, FIT_RELATIVES } from '@/lib/forms/defs/fit';
 import { conditionsHold } from '@/lib/forms/engine';
@@ -39,6 +39,7 @@ export function FitPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps ps--fit">
       <article className="ps-page">
+        <MedicalRecordNo />
         <h1 className="ps-title">健康署定量免疫法糞便潛血檢查服務檢查紀錄結果表單</h1>
         <p>
           支付方式：
@@ -292,7 +293,8 @@ export function FitPrint({ data }: { data: PrintData }) {
         </p>
       </article>
 
-      <article className="ps-page">
+      <article className="ps-page pf-edu">
+        <MedicalRecordNo />
         <h1 className="ps-title">大腸癌篩檢衛教指引檢核表</h1>
         <table className="ps-table pf-check">
           <tbody>
@@ -353,6 +355,7 @@ export function FitPrint({ data }: { data: PrintData }) {
 
       {annex && (
         <article className="ps-page">
+          <MedicalRecordNo />
           <h1 className="ps-title">大腸癌篩檢家族史及吸菸習慣資料表</h1>
           <p>
             本人

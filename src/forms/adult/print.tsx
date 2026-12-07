@@ -1,7 +1,8 @@
 // 健康署成人預防保健服務檢查紀錄結果表單（依原紙本格式，A4 兩頁；紅框內為服務對象填寫的欄位）
 import { Fragment } from 'react';
-import { type PrintData, printKit } from '@/components/forms/print-kit';
+import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 import {
+  ADULT_DEPRESSION,
   ADULT_LABS,
   ADULT_LABS2,
   ADULT_OPTIONS,
@@ -15,6 +16,7 @@ import { splitSuffix } from '@/lib/forms/format';
 import { EDUCATION } from '@/lib/forms/profile';
 
 const TRI = '"△"';
+const NUMERALS = ['一', '二'];
 const text = (v: number | null) => (v == null ? '' : String(v));
 
 export function AdultPrint({ data: raw }: { data: PrintData }) {
@@ -53,13 +55,22 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
     ));
   const [dx1, dx2] = [ADULT_OPTIONS.diseases.slice(0, 6), ADULT_OPTIONS.diseases.slice(6)];
   const [fam1, fam2] = [ADULT_OPTIONS.family.slice(0, 5), ADULT_OPTIONS.family.slice(5)];
+  /** 身體檢查項目名稱：兩字名稱撐開到四字寬，讓冒號與勾選框上下對齊 */
+  const examLabel = (name: string) => (
+    <span>
+      <span className="pa-exam__name">{name}</span>：
+    </span>
+  );
   const exam = ([code, name]: readonly [string, string]) => (
     <Fragment key={code}>
-      {name}：<Cb k={`adult.ex_${code}`} v="1" />
-      無明顯異常
-      <Cb k={`adult.ex_${code}`} v="2" />
-      異常：
-      <Fill k={`adult.ex_${code}Note`} w="12mm" />{' '}
+      {examLabel(name)}
+      <span>
+        <Cb k={`adult.ex_${code}`} v="1" />
+        無明顯異常
+        <Cb k={`adult.ex_${code}`} v="2" />
+        異常：
+        <Fill k={`adult.ex_${code}Note`} w="12mm" />
+      </span>
     </Fragment>
   );
   const lab = ([code, name, unit]: readonly [string, string, string]) => (
@@ -74,6 +85,7 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
   return (
     <div className="ps ps--adult">
       <article className="ps-page">
+        <MedicalRecordNo />
         <p className="pa-annex">附表六之四</p>
         <h1 className="ps-title">健康署成人預防保健服務檢查紀錄結果表單</h1>
         <p className="pa-dates">
@@ -292,6 +304,21 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
                 </p>
               </td>
             </tr>
+            <tr>
+              <th>憂鬱檢測</th>
+              <td>
+                <div className="pa-dep">
+                  {ADULT_DEPRESSION.map((q, i) => (
+                    <Fragment key={q.key}>
+                      <span>
+                        {NUMERALS[i]}、{q.title}
+                      </span>
+                      <span>{cbs(q.key, q.options)}</span>
+                    </Fragment>
+                  ))}
+                </div>
+              </td>
+            </tr>
           </tbody>
         </table>
 
@@ -334,23 +361,22 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
                   異常：{cbs('adult.entAbn', ADULT_STAFF.entAbn)}
                 </p>
                 <p>頸部</p>
-                <p className="pa-ind">
-                  淋巴腺腫大：<Cb k="adult.lymph" v="Y" />有 <Cb k="adult.lymph" v="N" />無　　甲狀腺腫大：
-                  <Cb k="adult.thyroid" v="Y" />有 <Cb k="adult.thyroid" v="N" />無
-                </p>
-                <p>
-                  {exam(['chest', '胸　部'])}
+                {/* 兩欄的項目名稱等寬，勾選框起點上下對齊 */}
+                <div className="pa-exam">
+                  {examLabel('淋巴腺腫大')}
+                  <span>{cbs('adult.lymph', ADULT_STAFF.yesNo)}</span>
+                  {examLabel('甲狀腺腫大')}
+                  <span>{cbs('adult.thyroid', ADULT_STAFF.yesNo)}</span>
+                  {exam(['chest', '胸部'])}
                   {exam(['heart', '心臟聽診'])}
-                </p>
-                <p>
                   {exam(['lung', '呼吸聽診'])}
-                  {exam(['abd', '腹　部'])}
-                </p>
-                <p>
-                  {exam(['limb', '四　肢'])}
-                  其他異常：
-                  <Fill k="adult.otherAbn" w="40mm" />
-                </p>
+                  {exam(['abd', '腹部'])}
+                  {exam(['limb', '四肢'])}
+                  {examLabel('其他異常')}
+                  <span>
+                    <Fill k="adult.otherAbn" w="40mm" />
+                  </span>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -365,6 +391,7 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
       </article>
 
       <article className="ps-page">
+        <MedicalRecordNo />
         <table className="ps-table pa-t">
           <tbody>
             <tr>

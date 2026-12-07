@@ -93,7 +93,7 @@ export const FORMS: Record<FormId, FormInfo> = {
     color: '#b83a46',
     tint: '#f7bccb',
     minutes: 4,
-    steps: 4,
+    steps: 5,
   },
 };
 

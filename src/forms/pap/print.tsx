@@ -1,5 +1,5 @@
 // 健康署婦女子宮頸抹片檢查服務檢查紀錄結果表單（附表三之四；依原紙本格式，A4 一頁兩欄，原三聯內容相同只輸出一份）
-import { type PrintData, printKit } from '@/components/forms/print-kit';
+import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 import { PAP_DX } from '@/lib/forms/defs/pap';
 import { codeOf } from '@/lib/forms/format';
 
@@ -25,6 +25,7 @@ export function PapPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps ps--pap">
       <article className="ps-page">
+        <MedicalRecordNo />
         <div className="pp-head">
           <span className="pp-annex">附表三之四</span>
           <h1 className="ps-title">健康署婦女子宮頸抹片檢查服務檢查紀錄結果表單</h1>

@@ -1,5 +1,5 @@
 // 健康署婦女人類乳突病毒檢測服務檢查紀錄結果表單（依原紙本格式，A4 一頁）
-import { type PrintData, printKit } from '@/components/forms/print-kit';
+import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 
 export function HpvPrint({ data }: { data: PrintData }) {
   const { Opt, Cb, Fill, Cells, Sign } = printKit(data);
@@ -26,6 +26,7 @@ export function HpvPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps">
       <article className="ps-page">
+        <MedicalRecordNo />
         <h1 className="ps-title">健康署婦女人類乳突病毒檢測服務檢查紀錄結果表單</h1>
         <div className="ps-cols">
           <div>

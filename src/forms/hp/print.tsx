@@ -1,6 +1,6 @@
 // 健康署「糞便抗原檢測胃幽門螺旋桿菌服務」管理紀錄表（附表八之四；依原紙本格式，A4 一頁單欄）
 import { Fragment } from 'react';
-import { type PrintData, printKit } from '@/components/forms/print-kit';
+import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 import { HP_OPTIONS as O } from '@/lib/forms/defs/hp';
 import type { Option } from '@/lib/forms/profile';
 
@@ -33,6 +33,7 @@ export function HpPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps ps--hp">
       <article className="ps-page">
+        <MedicalRecordNo />
         <p className="ph-top">
           <span>附表八之四</span>
           <span>本項經費由衛生福利部國民健康署運用菸品健康福利捐/公務預算補助</span>

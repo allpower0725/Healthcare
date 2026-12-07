@@ -3,9 +3,11 @@
    螢幕上以 A4 尺寸預覽；選取的選項以外框圈選（不依賴「背景圖形」列印設定）
    ========================================================= */
 
+/* 所有紙本統一使用標楷體；未安裝標楷體的裝置依序改用其他楷書字型。
+   勞工健檢底稿 SVG 以 <img> 載入，無法繼承此設定，字型清單同步寫在 scripts/generate-labor-template.py。 */
 .ps {
   color: #000;
-  font-family: "Times New Roman", "PMingLiU", "新細明體", "MingLiU", "LiSong Pro", "Songti TC", serif;
+  font-family: "DFKai-SB", "BiauKai", "標楷體", "TW-Kai", "Kaiti TC", "STKaiti", "KaiTi", serif;
   font-size: 10pt;
   line-height: 1.36;
 }
@@ -13,6 +15,7 @@
 .ps p { margin: 0; }
 
 .ps-page {
+  position: relative;
   width: 210mm;
   min-height: 297mm;
   margin: 0 auto 16px;
@@ -21,22 +24,33 @@
   box-shadow: var(--shadow);
 }
 
-/* 勞工健康檢查：原稿向量底圖與填寫內容使用同一座標系。 */
-.ps--labor .ps-page { position: relative; height: 297mm; padding: 0; overflow: hidden; }
-.labor-print-template, .labor-print-values { position: absolute; inset: 0; width: 100%; height: 100%; }
-.labor-print-values { font-family: "PMingLiU", "新細明體", "MingLiU", serif; fill: #000; }
-.labor-print-watermark { position: absolute; top: 50%; left: 50%; width: 140mm; height: auto; transform: translate(-50%, -50%); opacity: .3; }
-.labor-print-heading {
-  font-family: "MingLiU", "PMingLiU", "Songti TC", "Noto Serif CJK TC", "Noto Serif TC", serif;
-  font-weight: 400;
-  fill: #0a0a0a;
+/* 每頁右上角的病歷號：留白供院所手寫，位置避開印表機不可列印的邊緣 */
+.ps .ps-mrn {
+  position: absolute;
+  top: 3.6mm;
+  right: 10mm;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-size: 10pt;
+  line-height: 1;
+  white-space: nowrap;
 }
+.ps-mrn__line { display: inline-block; width: 12em; border-bottom: .6pt solid #000; }
+
+/* 勞工健康檢查：原稿向量底圖與填寫內容使用同一座標系。 */
+.ps--labor .ps-page { height: 297mm; padding: 0; overflow: hidden; }
+.labor-print-template, .labor-print-values, .labor-print-wordmark { position: absolute; inset: 0; width: 100%; height: 100%; }
+.labor-print-values { fill: #000; }
+.labor-print-watermark { position: absolute; top: 50%; left: 50%; width: 140mm; height: auto; transform: translate(-50%, -50%); opacity: .3; }
+.labor-print-wordmark { fill: #5f6b76; opacity: .13; }
+.labor-print-heading { font-weight: 400; fill: #0a0a0a; }
 .labor-upload-signature { position: absolute; object-fit: contain; }
 
 .ps-title {
   margin: 0 0 3mm;
   text-align: center;
-  font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "STKaiti", serif;
   font-size: 16pt;
   font-weight: 700;
   letter-spacing: .03em;
@@ -44,7 +58,6 @@
 .ps-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7mm; }
 .ps-h {
   margin: 1.4mm 0 .4mm;
-  font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "STKaiti", serif;
   font-size: 11pt;
   font-weight: 700;
 }
@@ -193,6 +206,11 @@
 .pa-in .ps-cells > i { width: 4.6mm; height: 5mm; line-height: 4.8mm; border-style: dashed; }
 .pa-in .ps-cb { margin-left: 0; }
 .pa-addr p { line-height: 1.6; }
+/* 身體檢查（頸部以下）與憂鬱檢測：同欄的勾選框起點對齊 */
+.pa-exam { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
+.pa-exam > span { white-space: nowrap; }
+.pa-exam__name { display: inline-block; min-width: 4em; text-align: justify; text-align-last: justify; }
+.pa-dep { display: grid; grid-template-columns: max-content max-content; column-gap: 2mm; }
 .pa-ind { padding-left: 1em; }
 .pa-ind2 { padding-left: 2em; }
 .pa-vert { display: block; margin: 0 auto; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 3mm; }
@@ -229,7 +247,7 @@
 .ps--pap { font-size: 9.8pt; line-height: 1.34; }
 .ps--pap .ps-title { margin: 0; font-size: 15pt; }
 .pp-head { position: relative; }
-.pp-annex { position: absolute; left: 0; bottom: .6mm; font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "STKaiti", serif; font-size: 10pt; }
+.pp-annex { position: absolute; left: 0; bottom: .6mm; font-size: 10pt; }
 .pp-fund { margin: 0 0 1.2mm; text-align: right; font-size: 7.5pt; }
 .pp-na { padding-left: 1em; }
 .pp-na.ps-q { padding-left: 2.5em; }
@@ -282,6 +300,9 @@
 .pf-sec .ps-boxed { font-size: 10.5pt; }
 .pf-row { display: flex; justify-content: space-between; gap: 4mm; }
 .pf-check td, .pf-check th { padding: 1.6mm 2mm; line-height: 1.6; }
+/* 衛教指引檢核表：字級較檢查紀錄頁各加 2px，方便列印後勾選與閱讀 */
+.pf-edu { font-size: calc(10pt + 2px); }
+.ps--fit .pf-edu .ps-title { font-size: calc(15pt + 2px); }
 .pf-check td:first-child { width: 26%; }
 .pf-fam { margin: 1mm 0 3mm; font-size: 9pt; }
 .pf-fam th, .pf-fam td { height: 7mm; padding: .5mm 1mm; }

@@ -50,6 +50,14 @@ describe('成人預防保健：民眾區', () => {
     const clean = sanitize(adultDef, 'public', { ...adultPublicSample(), 'adult.med': '0' });
     expect(clean['adult.medCause']).toBe('');
   });
+
+  it('憂鬱檢測兩題必答，只接受否（N）或是（Y）', () => {
+    expect(publicErrors({ 'adult.depMood': '', 'adult.depInterest': '1' })).toEqual({
+      'adult.depMood': '請選擇一個選項',
+      'adult.depInterest': '請選擇一個選項',
+    });
+    expect(publicErrors({ 'adult.depMood': 'Y', 'adult.depInterest': 'N' })).toEqual({});
+  });
 });
 
 describe('成人預防保健：院所區', () => {

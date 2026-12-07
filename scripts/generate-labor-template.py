@@ -1,4 +1,4 @@
-# 從已核對的原始 PDF 產生向量底稿及套印座標；不修改來源 PDF。
+# 從已核對的原始 PDF 產生底稿（文字改用系統標楷體、框線與勾選框保留向量）及套印座標；不修改來源 PDF。
 # 依賴：PyMuPDF==1.26.7。從專案根目錄執行本檔。
 import sys, pathlib, json, xml.etree.ElementTree as ET
 sys.path.insert(0, str(pathlib.Path('.local/python').resolve()))
@@ -171,11 +171,33 @@ for element in content:
         # 兩條原工作名稱底線在這個裁切群組內，改用重排後的長底線。
         assert element.get('clip-path') == 'url(#clip_9)' and len(element) == 2
 
+# 底稿文字改以系統標楷體繪製；勾選框與底線保留原字形，套印座標不受影響。
+kai_font = "DFKai-SB, BiauKai, 標楷體, 'TW-Kai', 'Kaiti TC', STKaiti, KaiTi, serif"
+kept_glyphs = {'□', '_'}
+blank_glyphs = {' ', '​'}
+fullwidth_marks = set('，、。；：！？（）「」『』【】〔〕')
+# 原稿以粗體字形繪製、不帶字元資料的標題：原座標列 → (文字, 字級)。
+bold_rows = {
+    111.0: ('基本資料', 12), 241.0: ('二、作業經歷', 12), 342.4: ('三、檢查時期（原因）：', 12),
+    372.3: ('四、既往病史', 12), 429.8: ('□以上皆無', 11), 459.4: ('五、生活習慣', 12),
+    649.2: ('六、自覺症狀：', 12), 692.4: ('□以上皆無', 11),
+}
+bold_labels = {}
+for bold_row, (label, size) in bold_rows.items():
+    row_glyphs = sorted((glyph for glyph in glyphs if glyph.tag == svg_ns + 'path' and glyph.get('data-text') is None
+                         and round(glyph_position(glyph)[2], 1) == bold_row), key=lambda glyph: glyph_position(glyph)[1])
+    assert len(row_glyphs) == len(label), (bold_row, len(row_glyphs), label)
+    for glyph, char in zip(row_glyphs, label):
+        bold_labels[id(glyph)] = (char, size)
+
 one = next(glyph for glyph in glyphs if glyph.get('data-text') == '一')
 svg[:] = [defs]
+kai_chars = []
+drawn_glyphs = {}
 for glyph in glyphs:
     matrix, x, y = glyph_position(glyph)
     row = round(y, 1)
+    bold_label = bold_labels.get(id(glyph))
     if row < 111:
         continue  # 列印元件會繪製新的主標題與院名副標。
     if row == 602.7 or (row == sleep_row and x >= 82.3):
@@ -193,19 +215,54 @@ for glyph in glyphs:
     elif row == 111 and glyph.get('data-text') == '、':
         x += 5.3
     new_x, new_y = layout_position(x, y)
+    char, size, weight = (*bold_label, '700') if bold_label else (glyph.get('data-text'), float(matrix[0]), None)
+    if row == 111:
+        weight = '700'  # 「一、」與其他大項標題同為粗體。
+    if char in blank_glyphs:
+        continue  # 空白字形沒有筆畫。
+    if char is not None and char not in kept_glyphs:
+        kai_chars.append((round(new_y, 3), size, weight, new_x, char))
+        continue
     move_glyph(glyph, matrix, new_x, new_y)
     svg.append(glyph)
+    drawn_glyphs.setdefault(round(new_y, 3), []).append(new_x)
+
+# 每列依原字元座標逐字定位；標楷體的全形標點置中於字身，原稿較窄的字距須左移，讓標點落在兩字之間。
+occupied = {}
+for y, _, _, x, _ in kai_chars:
+    occupied.setdefault(y, []).append(x)
+for y, xs in drawn_glyphs.items():
+    occupied.setdefault(y, []).extend(xs)
+kai_rows = {}
+for y, size, weight, x, char in kai_chars:
+    following = [other for other in occupied[y] if other > x + edge_tolerance]
+    advance = min(following) - x if following else size
+    if char in fullwidth_marks and advance < size * .9:
+        x -= (size - advance) / 2
+    kai_rows.setdefault((y, size, weight or ''), []).append((x, char))
+kai_text = ET.SubElement(svg, svg_ns + 'g', {'font-family': kai_font, 'fill': '#000000'})
+for (y, size, weight), chars in sorted(kai_rows.items()):
+    chars.sort()
+    attrs = {'x': ' '.join(f'{x:.3f}' for x, _ in chars), 'y': f'{y:.3f}', 'font-size': f'{size:g}'}
+    if weight:
+        attrs['font-weight'] = weight
+    ET.SubElement(kai_text, svg_ns + 'text', attrs).text = ''.join(char for _, char in chars)
+
+# 只保留仍被勾選框與底線引用的原字形。
+xlink_href = '{http://www.w3.org/1999/xlink}href'
+used_glyphs = {element.get(xlink_href, '')[1:] for element in svg.iter(svg_ns + 'use')}
+for glyph_def in list(defs):
+    if glyph_def.get('id', '').startswith('font_') and glyph_def.get('id') not in used_glyphs:
+        defs.remove(glyph_def)
 
 sleep_label_x, sleep_y = layout_position(82.317, 617.95938)
 sleep_suffix_x, _ = layout_position(342.315, 617.95938)
-sleep_font = {'font-family': 'Microsoft JhengHei, PingFang TC, Noto Sans CJK TC, sans-serif',
-              'font-size': '11', 'font-weight': '700'}
-ET.SubElement(svg, svg_ns + 'text', {
-    **sleep_font, 'x': f'{sleep_label_x:.3f}', 'y': f'{sleep_y:.3f}',
+ET.SubElement(kai_text, svg_ns + 'text', {
+    'x': f'{sleep_label_x:.3f}', 'y': f'{sleep_y:.3f}', 'font-size': '11', 'font-weight': '700',
     'textLength': '227', 'lengthAdjust': 'spacingAndGlyphs',
 }).text = '請問您於工作日期間，平均每天睡眠時間為：'
-ET.SubElement(svg, svg_ns + 'text', {
-    **sleep_font, 'x': f'{sleep_suffix_x:.3f}', 'y': f'{sleep_y:.3f}',
+ET.SubElement(kai_text, svg_ns + 'text', {
+    'x': f'{sleep_suffix_x:.3f}', 'y': f'{sleep_y:.3f}', 'font-size': '11', 'font-weight': '700',
 }).text = '小時。'
 
 for field in texts:

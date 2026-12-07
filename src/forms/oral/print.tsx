@@ -1,6 +1,6 @@
 // 衛生福利部口腔黏膜檢查服務檢查紀錄結果表單（依原紙本格式，A4 一頁兩欄；原第一聯存檢查醫療機構）
 import { Fragment, type ReactNode } from 'react';
-import { type PrintData, printKit } from '@/components/forms/print-kit';
+import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 import { ORAL_MAP, ORAL_MAP_LEGEND } from '@/lib/forms/defs/oral';
 
 /** 兩位數代碼外加圓圈 */
@@ -43,6 +43,7 @@ export function OralPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps ps--oral">
       <article className="ps-page">
+        <MedicalRecordNo />
         <h1 className="ps-title">
           衛生福利部口腔黏膜檢查服務檢查紀錄結果表單 <span className="po-rev">（113年11月修訂）</span>
         </h1>

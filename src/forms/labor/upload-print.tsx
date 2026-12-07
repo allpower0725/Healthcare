@@ -1,4 +1,4 @@
-import type { PrintData } from '@/components/forms/print-kit';
+import { MedicalRecordNo, type PrintData } from '@/components/forms/print-kit';
 import { HOSPITAL_NAME } from '@/lib/forms/hospital';
 import { LABOR_UPLOAD_PRINT_CHECKS, LABOR_UPLOAD_PRINT_TEXT } from './upload-print-layout';
 
@@ -17,6 +17,7 @@ export function LaborUploadPrint({ data }: { data: PrintData }) {
   };
   return <section className="ps-page" aria-label="個人自費檢驗（查）、藥品、醫材資料蒐集處理及利用同意書">
     <img className="labor-print-template" src="/forms/labor-upload-template.svg" alt="個人自費資料蒐集處理及利用同意書原樣表格" />
+    <MedicalRecordNo />
     <svg className="labor-print-values" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg" aria-label="同意內容與簽名">
       {LABOR_UPLOAD_PRINT_TEXT.map(({ key, x, y, width }) => {
         const value = text(key);

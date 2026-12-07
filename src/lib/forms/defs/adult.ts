@@ -96,6 +96,26 @@ export const ADULT_BEHAVIORS: readonly { key: string; title: string; options: re
   },
 ];
 
+/** 憂鬱檢測（接在健康行為之後，題號一～二） */
+export const ADULT_DEPRESSION: readonly { key: string; title: string; options: readonly Option[] }[] = [
+  {
+    key: 'adult.depMood',
+    title: '過去兩週，你是否感覺情緒低落、沮喪或沒有希望？',
+    options: [
+      ['N', '否'],
+      ['Y', '是'],
+    ],
+  },
+  {
+    key: 'adult.depInterest',
+    title: '過去兩週，你是否感覺做事情失去興趣或樂趣？',
+    options: [
+      ['N', '否'],
+      ['Y', '是'],
+    ],
+  },
+];
+
 /** 院所區選項與重複出現的項目 */
 export const ADULT_STAFF = {
   normal: [
@@ -251,7 +271,7 @@ const fields: Record<string, FieldSpec> = {
   'adult.fam': multi('public', ADULT_OPTIONS.family, { exclusive: ['none'] }),
   'adult.famCancer': text('public', 12, { showIf: 'adult.fam=cancer' }),
   'adult.famOther': text('public', 20, { showIf: 'adult.fam=other' }),
-  ...Object.fromEntries(ADULT_BEHAVIORS.map((q) => [q.key, choice('public', q.options)])),
+  ...Object.fromEntries([...ADULT_BEHAVIORS, ...ADULT_DEPRESSION].map((q) => [q.key, choice('public', q.options)])),
 
   ...staffDate('adult.s1'),
   ...staffDate('adult.s2'),
@@ -339,7 +359,7 @@ const publicRules: Rule[] = [
     msg: '請填寫家人其他疾病的名稱',
     showIf: 'adult.fam=other',
   },
-  ...ADULT_BEHAVIORS.map((q): Rule => ({ id: q.key, type: 'choice', keys: [q.key], required: true })),
+  ...[...ADULT_BEHAVIORS, ...ADULT_DEPRESSION].map((q): Rule => ({ id: q.key, type: 'choice', keys: [q.key], required: true })),
 ];
 
 const staffRules: Rule[] = [

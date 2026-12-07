@@ -3,6 +3,15 @@ import type { CSSProperties, ReactNode } from 'react';
 
 export type PrintData = Record<string, string | string[] | undefined>;
 
+/** 每頁右上角的病歷號欄：系統不帶值，留約 12 字寬的底線供院所填寫。 */
+export function MedicalRecordNo() {
+  return (
+    <p className="ps-mrn">
+      病歷號：<span className="ps-mrn__line" />
+    </p>
+  );
+}
+
 export function printKit(data: PrintData) {
   const text = (key: string) => {
     const v = data[key];

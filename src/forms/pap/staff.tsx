@@ -1,7 +1,7 @@
 'use client';
 
 import { Checks, Choices, Field, RocDateInputs, ShowIf, TextArea, TextInput } from '@/components/forms/fields';
-import { DateField, Req, StaffCard } from '@/components/forms/sections';
+import { ChartNoField, DateField, Req, StaffCard } from '@/components/forms/sections';
 import { SignatureField } from '@/components/forms/signature';
 import { PAP_DX, PAP_STAFF_OPTIONS as O } from '@/lib/forms/defs/pap';
 import type { Option } from '@/lib/forms/profile';
@@ -64,11 +64,7 @@ export function PapStaff() {
       </StaffCard>
 
       <StaffCard title="抹片資料" note="採檢醫療機構填寫">
-        <div className="grid2">
-          <Field label="病歷號" htmlFor="s-chart">
-            <TextInput name="pap.chartNo" id="s-chart" maxLength={20} />
-          </Field>
-        </div>
+        <ChartNoField name="pap.chartNo" />
         <Field role="radiogroup" label={<><Req />雙子宮頸？</>}>
           <Choices name="pap.doubleCervix" options={O.yesNo} codes />
         </Field>

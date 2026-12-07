@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useFormContext } from '@/components/forms/context';
 import { Checks, Choices, Field, Flag, RocDateInputs, ShowIf, TextInput, TodayButton } from '@/components/forms/fields';
-import { StaffCard } from '@/components/forms/sections';
+import { ChartNoField, StaffCard } from '@/components/forms/sections';
 import { SignatureField } from '@/components/forms/signature';
 import type { FormValues } from '@/db/schema';
 import {
@@ -90,6 +90,10 @@ export function AdultStaff({ publicData }: { publicData: FormValues }) {
       <p className="staff__note">
         標「<span className="req">△</span>」者為提供 B、C 型肝炎檢查時的必填欄位。
       </p>
+
+      <StaffCard title="收案資訊">
+        <ChartNoField name="adult.chartNo" />
+      </StaffCard>
 
       <StaffCard title="檢查日期">
         <DateField prefix="adult.s1" label="第一階段日期" tri />

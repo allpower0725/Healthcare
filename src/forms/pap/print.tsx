@@ -25,7 +25,7 @@ export function PapPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps ps--pap">
       <article className="ps-page">
-        <MedicalRecordNo />
+        <MedicalRecordNo data={data} formId="pap" />
         <div className="pp-head">
           <span className="pp-annex">附表三之四</span>
           <h1 className="ps-title">健康署婦女子宮頸抹片檢查服務檢查紀錄結果表單</h1>

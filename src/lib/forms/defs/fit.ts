@@ -1,6 +1,7 @@
 // 糞便潛血檢查（大腸癌篩檢）：健康署定量免疫法糞便潛血檢查服務檢查紀錄結果表單、
 // 大腸癌篩檢衛教指引檢核表、大腸癌篩檢家族史及吸菸習慣資料表（附表五之六）
 import type { FormValues } from '@/db/schema';
+import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { todayRoc } from '../format';
 import { HOSPITAL_CODE, HOSPITAL_NAME } from '../hospital';
@@ -240,6 +241,7 @@ const fields: Record<string, FieldSpec> = {
   'fit.sigAnnex': { part: 'public', kind: 'image', showIf: FIT_ANNEX },
   'fit.sigConsent': { part: 'public', kind: 'image' },
 
+  ...chartNoField('fit'),
   'fit.pay': choice('staff', O.pay),
   'fit.site': choice('staff', O.site),
   // 個案檢查情形（檢查醫療院所）

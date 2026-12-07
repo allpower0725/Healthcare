@@ -1,5 +1,6 @@
 // 成人預防保健：健康署成人預防保健服務檢查紀錄結果表單
 import type { FormValues } from '@/db/schema';
+import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { ageOn, rocToIso, todayIsoTaipei, todayRoc } from '../format';
 import { HOSPITAL_CODE, HOSPITAL_NAME } from '../hospital';
@@ -273,6 +274,7 @@ const fields: Record<string, FieldSpec> = {
   'adult.famOther': text('public', 20, { showIf: 'adult.fam=other' }),
   ...Object.fromEntries([...ADULT_BEHAVIORS, ...ADULT_DEPRESSION].map((q) => [q.key, choice('public', q.options)])),
 
+  ...chartNoField('adult'),
   ...staffDate('adult.s1'),
   ...staffDate('adult.s2'),
   'adult.sigS1': image,

@@ -1,7 +1,7 @@
 'use client';
 
 import { Checks, Choices, Field, RocDateInputs, ShowIf, TextInput, TodayButton } from '@/components/forms/fields';
-import { Req, StaffCard } from '@/components/forms/sections';
+import { ChartNoField, Req, StaffCard } from '@/components/forms/sections';
 import { SignatureField } from '@/components/forms/signature';
 import { HPV_STAFF_OPTIONS as O } from '@/lib/forms/defs/hpv';
 
@@ -28,6 +28,7 @@ export function HpvStaff() {
   return (
     <>
       <StaffCard title="收案資訊">
+        <ChartNoField name="hpv.chartNo" />
         <Field role="radiogroup" label={<><Req />國籍</>}>
           <Choices name="hpv.nationality" options={O.nationality} codes />
         </Field>

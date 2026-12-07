@@ -1,13 +1,15 @@
 // 原樣紙本的資料綁定元件（伺服器端渲染）：填寫底線、圈選選項、勾選方框、方格、簽名
 import type { CSSProperties, ReactNode } from 'react';
+import { type ChartNoFormId, chartNoKey } from '@/lib/forms/chart-no';
 
 export type PrintData = Record<string, string | string[] | undefined>;
 
-/** 每頁右上角的病歷號欄：系統不帶值，留約 12 字寬的底線供院所填寫。 */
-export function MedicalRecordNo() {
+/** 每頁右上角的病歷號欄：院所區有填病歷號時帶入，沒填則留約 12 字寬的底線供手寫。 */
+export function MedicalRecordNo({ data, formId }: { data: PrintData; formId: ChartNoFormId }) {
+  const value = data[chartNoKey(formId)];
   return (
     <p className="ps-mrn">
-      病歷號：<span className="ps-mrn__line" />
+      病歷號：<span className="ps-mrn__line">{typeof value === 'string' ? value : ''}</span>
     </p>
   );
 }

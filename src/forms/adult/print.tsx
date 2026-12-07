@@ -85,7 +85,7 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
   return (
     <div className="ps ps--adult">
       <article className="ps-page">
-        <MedicalRecordNo />
+        <MedicalRecordNo data={data} formId="adult" />
         <p className="pa-annex">附表六之四</p>
         <h1 className="ps-title">健康署成人預防保健服務檢查紀錄結果表單</h1>
         <p className="pa-dates">
@@ -391,7 +391,7 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
       </article>
 
       <article className="ps-page">
-        <MedicalRecordNo />
+        <MedicalRecordNo data={data} formId="adult" />
         <table className="ps-table pa-t">
           <tbody>
             <tr>

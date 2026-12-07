@@ -1,7 +1,7 @@
 'use client';
 
 import { Checks, Choices, Field, ShowIf, TextInput } from '@/components/forms/fields';
-import { DateField, StaffCard } from '@/components/forms/sections';
+import { ChartNoField, DateField, StaffCard } from '@/components/forms/sections';
 import { SignatureField } from '@/components/forms/signature';
 import type { FormValues } from '@/db/schema';
 import { conditionsHold } from '@/lib/forms/engine';
@@ -58,6 +58,7 @@ export function FitStaff({ publicData }: { publicData: FormValues }) {
   return (
     <>
       <StaffCard title="收案資訊">
+        <ChartNoField name="fit.chartNo" />
         <Field role="radiogroup" label="支付方式">
           <Choices name="fit.pay" options={O.pay} codes />
         </Field>

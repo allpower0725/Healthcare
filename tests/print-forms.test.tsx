@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { FORM_IDS } from '@/lib/forms/catalog';
+import { CHART_NO_FORMS, chartNoKey } from '@/lib/forms/chart-no';
 import { getFormPrint } from '@/forms/print-registry';
 import { LaborPrint } from '@/forms/labor/print';
 import { AdultPrint } from '@/forms/adult/print';
@@ -41,6 +42,18 @@ describe('列印表單共用版面', () => {
       for (const page of all) {
         const expected = formId === 'labor' ? 0 : 1;
         expect(page.match(/<p class="ps-mrn">病歷號：<span class="ps-mrn__line"><\/span><\/p>/g) ?? [], formId).toHaveLength(expected);
+      }
+    }
+  });
+
+  it('院所區填寫的病歷號帶入每頁右上角，保留前導零', () => {
+    for (const formId of CHART_NO_FORMS) {
+      const Print = getFormPrint(formId)!;
+      const base = formId === 'fit' ? fitPublicSample() : {};
+      const all = pages(renderToStaticMarkup(<Print data={{ ...base, [chartNoKey(formId)]: '0012345' }} />));
+      expect(all.length, formId).toBeGreaterThan(0);
+      for (const page of all) {
+        expect(page, formId).toContain('<p class="ps-mrn">病歷號：<span class="ps-mrn__line">0012345</span></p>');
       }
     }
   });

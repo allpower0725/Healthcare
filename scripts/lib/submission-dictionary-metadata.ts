@@ -8,6 +8,7 @@ import { LABOR_UPLOAD_CONSENT, LABOR_UPLOAD_REPRESENTATIVE, LABOR_UPLOAD_USE, LA
 import { ORAL_OPTIONS } from '../../src/lib/forms/defs/oral';
 import { PAP_DX, PAP_QUESTIONS, PAP_STAFF_OPTIONS } from '../../src/lib/forms/defs/pap';
 import { ABORIGINAL, EDUCATION, SEX, type Option } from '../../src/lib/forms/profile';
+import { CHART_NO_FORMS, chartNoKey } from '../../src/lib/forms/chart-no';
 import { TW_COUNTIES } from '../../src/lib/forms/tw-districts';
 import { IDENTITY_TYPES } from '../../src/lib/forms/identity';
 
@@ -41,6 +42,9 @@ options('profile.', {
   edu: EDUCATION, sex: SEX, aboriginal: ABORIGINAL,
   addrCounty: TW_COUNTIES.map((v) => [v, v]), regCounty: TW_COUNTIES.map((v) => [v, v]),
 });
+
+// 院所區選填的病歷號（列印時帶入每頁右上角）；子宮頸抹片沿用 pap.chartNo。
+for (const formId of CHART_NO_FORMS) fieldLabels[chartNoKey(formId)] = '病歷號';
 
 for (const q of [...HPV_QUESTIONS, ...PAP_QUESTIONS, ...ADULT_BEHAVIORS, ...ADULT_DEPRESSION, ...HP_LIFESTYLE]) {
   fieldLabels[q.key] = q.title;

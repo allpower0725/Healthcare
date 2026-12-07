@@ -1,5 +1,6 @@
 // 口腔黏膜檢查：衛生福利部口腔黏膜檢查服務檢查紀錄結果表單（113 年 11 月修訂）
 import type { FormValues } from '@/db/schema';
+import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { todayRoc } from '../format';
 import { HOSPITAL_CODE, HOSPITAL_NAME } from '../hospital';
@@ -168,6 +169,7 @@ const fields: Record<string, FieldSpec> = {
   'oral.symptom': choice('public', O.noYes),
   'oral.sigConsent': { part: 'public', kind: 'image' },
 
+  ...chartNoField('oral'),
   'oral.pay': choice('staff', O.pay),
   'oral.site': choice('staff', O.site),
   'oral.dept': choice('staff', O.dept),

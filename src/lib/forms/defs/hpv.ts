@@ -1,5 +1,6 @@
 // 人類乳突病毒（HPV）檢測：健康署婦女人類乳突病毒檢測服務檢查紀錄結果表單
 import type { FormValues } from '@/db/schema';
+import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { isTaiwanCitizenId, todayRoc } from '../format';
 import { HOSPITAL_CODE } from '../hospital';
@@ -214,6 +215,7 @@ const fields: Record<string, FieldSpec> = {
   ...Object.fromEntries(HPV_QUESTIONS.map((q) => [q.key, choice('public', q.options)])),
   'hpv.sigConsent': { part: 'public', kind: 'image' },
 
+  ...chartNoField('hpv'),
   'hpv.nationality': choice('staff', O.nationality),
   'hpv.van': choice('staff', O.van),
   'hpv.pay': choice('staff', O.pay),

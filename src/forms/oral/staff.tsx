@@ -2,7 +2,7 @@
 
 import { useText } from '@/components/forms/context';
 import { Choices, Field, ShowIf, TextInput } from '@/components/forms/fields';
-import { DateField, StaffCard } from '@/components/forms/sections';
+import { ChartNoField, DateField, StaffCard } from '@/components/forms/sections';
 import { MapField, SignatureField } from '@/components/forms/signature';
 import { ORAL_MAP, ORAL_MAP_LEGEND, ORAL_OPTIONS as O, ORAL_REFER } from '@/lib/forms/defs/oral';
 import { codeOf } from '@/lib/forms/format';
@@ -45,6 +45,7 @@ export function OralStaff() {
   return (
     <>
       <StaffCard title="收案資訊">
+        <ChartNoField name="oral.chartNo" />
         <Field role="radiogroup" label="支付方式">
           <Choices name="oral.pay" options={O.pay} codes />
         </Field>

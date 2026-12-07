@@ -39,7 +39,7 @@ export function FitPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps ps--fit">
       <article className="ps-page">
-        <MedicalRecordNo />
+        <MedicalRecordNo data={data} formId="fit" />
         <h1 className="ps-title">健康署定量免疫法糞便潛血檢查服務檢查紀錄結果表單</h1>
         <p>
           支付方式：
@@ -294,7 +294,7 @@ export function FitPrint({ data }: { data: PrintData }) {
       </article>
 
       <article className="ps-page pf-edu">
-        <MedicalRecordNo />
+        <MedicalRecordNo data={data} formId="fit" />
         <h1 className="ps-title">大腸癌篩檢衛教指引檢核表</h1>
         <table className="ps-table pf-check">
           <tbody>
@@ -355,7 +355,7 @@ export function FitPrint({ data }: { data: PrintData }) {
 
       {annex && (
         <article className="ps-page">
-          <MedicalRecordNo />
+          <MedicalRecordNo data={data} formId="fit" />
           <h1 className="ps-title">大腸癌篩檢家族史及吸菸習慣資料表</h1>
           <p>
             本人

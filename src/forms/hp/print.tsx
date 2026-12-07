@@ -33,7 +33,7 @@ export function HpPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps ps--hp">
       <article className="ps-page">
-        <MedicalRecordNo />
+        <MedicalRecordNo data={data} formId="hp" />
         <p className="ph-top">
           <span>附表八之四</span>
           <span>本項經費由衛生福利部國民健康署運用菸品健康福利捐/公務預算補助</span>

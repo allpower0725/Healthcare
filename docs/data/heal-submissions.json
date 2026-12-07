@@ -206,6 +206,9 @@
         }
       },
       "staff_data": {
+        "hpv.chartNo": {
+          "label": "病歷號"
+        },
         "hpv.nationality": {
           "label": "國籍",
           "options": {
@@ -894,6 +897,9 @@
         }
       },
       "staff_data": {
+        "oral.chartNo": {
+          "label": "病歷號"
+        },
         "oral.pay": {
           "label": "支付方式",
           "options": {
@@ -1481,6 +1487,9 @@
         }
       },
       "staff_data": {
+        "hp.chartNo": {
+          "label": "病歷號"
+        },
         "hp.pay": {
           "label": "支付方式",
           "options": {
@@ -1809,6 +1818,9 @@
         }
       },
       "staff_data": {
+        "fit.chartNo": {
+          "label": "病歷號"
+        },
         "fit.pay": {
           "label": "支付方式",
           "options": {
@@ -2269,6 +2281,9 @@
         }
       },
       "staff_data": {
+        "adult.chartNo": {
+          "label": "病歷號"
+        },
         "adult.s1Y": {
           "label": "第一階段日期（民國年）"
         },

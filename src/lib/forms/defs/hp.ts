@@ -1,5 +1,6 @@
 // 胃幽門螺旋桿菌檢測：健康署「糞便抗原檢測胃幽門螺旋桿菌服務」管理紀錄表（附表八之四）
 import type { FormValues } from '@/db/schema';
+import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { todayRoc } from '../format';
 import { HOSPITAL_CODE, HOSPITAL_NAME } from '../hospital';
@@ -234,6 +235,7 @@ const fields: Record<string, FieldSpec> = {
   ),
   'hp.sigConsent': { part: 'public', kind: 'image' },
 
+  ...chartNoField('hp'),
   'hp.pay': { part: 'staff', kind: 'choice', options: optionValues(O.pay) },
   'hp.unit': staffText(30),
   'hp.unitCode': staffText(10, { digits: true }),

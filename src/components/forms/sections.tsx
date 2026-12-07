@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { CHART_NO_MAX_LENGTH } from '@/lib/forms/chart-no';
 import { ageOn, rocToIso, todayIsoTaipei } from '@/lib/forms/format';
 import { EDUCATION } from '@/lib/forms/profile';
 import { useText } from './context';
@@ -57,6 +58,26 @@ export function StaffCard({ title, note, children }: { title: string; note?: str
 /** 院所區欄位標題前的＊（原表單的必填標記） */
 export function Req() {
   return <span className="req">＊</span>;
+}
+
+/** 院所區選填的病歷號；列印時帶入紙本每頁右上角 */
+export function ChartNoField({ name }: { name: string }) {
+  const id = `s-${name.replace('.', '-')}`;
+  return (
+    <div className="grid2">
+      <Field
+        label={
+          <>
+            病歷號 <span className="opt">選填</span>
+          </>
+        }
+        htmlFor={id}
+        hint="填寫後會印在紙本每頁右上角。"
+      >
+        <TextInput name={name} id={id} maxLength={CHART_NO_MAX_LENGTH} />
+      </Field>
+    </div>
+  );
 }
 
 /** 院所區民國日期欄位（含「今天」按鈕）；req 時標題前加＊ */

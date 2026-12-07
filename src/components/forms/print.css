@@ -24,7 +24,7 @@
   box-shadow: var(--shadow);
 }
 
-/* 每頁右上角的病歷號：留白供院所手寫，位置避開印表機不可列印的邊緣 */
+/* 每頁右上角的病歷號：帶入院所區填寫的病歷號，沒填則留白供手寫；位置避開印表機不可列印的邊緣 */
 .ps .ps-mrn {
   position: absolute;
   top: 3.6mm;
@@ -37,7 +37,7 @@
   line-height: 1;
   white-space: nowrap;
 }
-.ps-mrn__line { display: inline-block; width: 12em; border-bottom: .6pt solid #000; }
+.ps-mrn__line { display: inline-block; min-width: 12em; border-bottom: .6pt solid #000; text-align: center; }
 
 /* 勞工健康檢查：原稿向量底圖與填寫內容使用同一座標系。 */
 .ps--labor .ps-page { height: 297mm; padding: 0; overflow: hidden; }

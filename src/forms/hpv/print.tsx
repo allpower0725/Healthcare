@@ -26,7 +26,7 @@ export function HpvPrint({ data }: { data: PrintData }) {
   return (
     <div className="ps">
       <article className="ps-page">
-        <MedicalRecordNo />
+        <MedicalRecordNo data={data} formId="hpv" />
         <h1 className="ps-title">健康署婦女人類乳突病毒檢測服務檢查紀錄結果表單</h1>
         <div className="ps-cols">
           <div>

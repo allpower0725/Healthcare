@@ -61,7 +61,7 @@ export function Req() {
 }
 
 /** 院所區選填的病歷號；列印時帶入紙本每頁右上角 */
-export function ChartNoField({ name }: { name: string }) {
+export function ChartNoField({ name, hint = '填寫後會印在紙本每頁右上角。' }: { name: string; hint?: string }) {
   const id = `s-${name.replace('.', '-')}`;
   return (
     <div className="grid2">
@@ -72,7 +72,7 @@ export function ChartNoField({ name }: { name: string }) {
           </>
         }
         htmlFor={id}
-        hint="填寫後會印在紙本每頁右上角。"
+        hint={hint}
       >
         <TextInput name={name} id={id} maxLength={CHART_NO_MAX_LENGTH} />
       </Field>
@@ -212,7 +212,7 @@ export function ProfileSection({ step, prefilled }: { step: number; prefilled: b
         rule="profile.addr"
         label="現住址"
         role="group"
-        hint="鄰、段、巷、弄、樓若沒有可留空；號碼如「25之1」請直接輸入。"
+        hint="鄰、段、巷、弄、樓、之若沒有可留空；門牌如「25之1」請直接填在號；「5樓之3」請把 5 填在樓、3 填在之。"
       >
         <AddressInputs prefix="profile.addr" />
       </Field>

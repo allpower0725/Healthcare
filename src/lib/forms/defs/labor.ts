@@ -1,3 +1,4 @@
+import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { type Option, optionValues, PROFILE_FIELDS, PROFILE_RULES, SEX } from '../profile';
 import { laborUploadFields, laborUploadRules } from './labor-upload';
@@ -104,5 +105,5 @@ rules.push(
 );
 
 export const laborDef: FormDef = {
-  id: 'labor', fields: { ...fields, ...laborUploadFields }, publicRules: [...rules, ...laborUploadRules], staffRules: [], starred: [], staffDefaults: () => ({}),
+  id: 'labor', fields: { ...fields, ...laborUploadFields, ...chartNoField('labor') }, publicRules: [...rules, ...laborUploadRules], staffRules: [], starred: [], staffDefaults: () => ({}),
 };

@@ -108,6 +108,9 @@
         "profile.addrFloor": {
           "label": "現住址－樓"
         },
+        "profile.addrFloorSub": {
+          "label": "現住址－樓之"
+        },
         "profile.regSame": {
           "label": "戶籍地與現住址相同",
           "options": {
@@ -285,7 +288,7 @@
           }
         },
         "hpv.lab": {
-          "label": "檢驗實驗室機構代碼"
+          "label": "檢驗實驗室名稱及代碼"
         },
         "hpv.specimenNo": {
           "label": "檢體編號"
@@ -464,6 +467,9 @@
         },
         "profile.addrFloor": {
           "label": "現住址－樓"
+        },
+        "profile.addrFloorSub": {
+          "label": "現住址－樓之"
         },
         "profile.regSame": {
           "label": "戶籍地與現住址相同",
@@ -846,6 +852,9 @@
         "profile.addrFloor": {
           "label": "現住址－樓"
         },
+        "profile.addrFloorSub": {
+          "label": "現住址－樓之"
+        },
         "profile.sex": {
           "label": "性別",
           "options": {
@@ -1147,6 +1156,9 @@
         },
         "profile.addrFloor": {
           "label": "現住址－樓"
+        },
+        "profile.addrFloorSub": {
+          "label": "現住址－樓之"
         },
         "profile.sex": {
           "label": "性別",
@@ -1599,6 +1611,9 @@
         "profile.addrFloor": {
           "label": "現住址－樓"
         },
+        "profile.addrFloorSub": {
+          "label": "現住址－樓之"
+        },
         "profile.sex": {
           "label": "性別",
           "options": {
@@ -1834,11 +1849,38 @@
         "fit.t2MotherAge1": {
           "label": "其他癌症家族史－母親第 1 位罹癌年紀（歲）"
         },
-        "fit.t2ChildType": {
-          "label": "其他癌症家族史－子女癌別"
-        },
         "fit.t2ChildN": {
           "label": "其他癌症家族史－子女罹癌人數"
+        },
+        "fit.t2ChildType1": {
+          "label": "其他癌症家族史－子女第 1 位癌別"
+        },
+        "fit.t2ChildType2": {
+          "label": "其他癌症家族史－子女第 2 位癌別"
+        },
+        "fit.t2ChildType3": {
+          "label": "其他癌症家族史－子女第 3 位癌別"
+        },
+        "fit.t2ChildType4": {
+          "label": "其他癌症家族史－子女第 4 位癌別"
+        },
+        "fit.t2ChildType5": {
+          "label": "其他癌症家族史－子女第 5 位癌別"
+        },
+        "fit.t2ChildType6": {
+          "label": "其他癌症家族史－子女第 6 位癌別"
+        },
+        "fit.t2ChildType7": {
+          "label": "其他癌症家族史－子女第 7 位癌別"
+        },
+        "fit.t2ChildType8": {
+          "label": "其他癌症家族史－子女第 8 位癌別"
+        },
+        "fit.t2ChildType9": {
+          "label": "其他癌症家族史－子女第 9 位癌別"
+        },
+        "fit.t2ChildType10": {
+          "label": "其他癌症家族史－子女第 10 位癌別"
         },
         "fit.t2ChildAge1": {
           "label": "其他癌症家族史－子女第 1 位罹癌年紀（歲）"
@@ -1870,11 +1912,38 @@
         "fit.t2ChildAge10": {
           "label": "其他癌症家族史－子女第 10 位罹癌年紀（歲）"
         },
-        "fit.t2SibType": {
-          "label": "其他癌症家族史－兄弟／姊妹癌別"
-        },
         "fit.t2SibN": {
           "label": "其他癌症家族史－兄弟／姊妹罹癌人數"
+        },
+        "fit.t2SibType1": {
+          "label": "其他癌症家族史－兄弟／姊妹第 1 位癌別"
+        },
+        "fit.t2SibType2": {
+          "label": "其他癌症家族史－兄弟／姊妹第 2 位癌別"
+        },
+        "fit.t2SibType3": {
+          "label": "其他癌症家族史－兄弟／姊妹第 3 位癌別"
+        },
+        "fit.t2SibType4": {
+          "label": "其他癌症家族史－兄弟／姊妹第 4 位癌別"
+        },
+        "fit.t2SibType5": {
+          "label": "其他癌症家族史－兄弟／姊妹第 5 位癌別"
+        },
+        "fit.t2SibType6": {
+          "label": "其他癌症家族史－兄弟／姊妹第 6 位癌別"
+        },
+        "fit.t2SibType7": {
+          "label": "其他癌症家族史－兄弟／姊妹第 7 位癌別"
+        },
+        "fit.t2SibType8": {
+          "label": "其他癌症家族史－兄弟／姊妹第 8 位癌別"
+        },
+        "fit.t2SibType9": {
+          "label": "其他癌症家族史－兄弟／姊妹第 9 位癌別"
+        },
+        "fit.t2SibType10": {
+          "label": "其他癌症家族史－兄弟／姊妹第 10 位癌別"
         },
         "fit.t2SibAge1": {
           "label": "其他癌症家族史－兄弟／姊妹第 1 位罹癌年紀（歲）"
@@ -1906,11 +1975,38 @@
         "fit.t2SibAge10": {
           "label": "其他癌症家族史－兄弟／姊妹第 10 位罹癌年紀（歲）"
         },
-        "fit.t2PatType": {
-          "label": "其他癌症家族史－其他父系親屬癌別"
-        },
         "fit.t2PatN": {
           "label": "其他癌症家族史－其他父系親屬罹癌人數"
+        },
+        "fit.t2PatType1": {
+          "label": "其他癌症家族史－其他父系親屬第 1 位癌別"
+        },
+        "fit.t2PatType2": {
+          "label": "其他癌症家族史－其他父系親屬第 2 位癌別"
+        },
+        "fit.t2PatType3": {
+          "label": "其他癌症家族史－其他父系親屬第 3 位癌別"
+        },
+        "fit.t2PatType4": {
+          "label": "其他癌症家族史－其他父系親屬第 4 位癌別"
+        },
+        "fit.t2PatType5": {
+          "label": "其他癌症家族史－其他父系親屬第 5 位癌別"
+        },
+        "fit.t2PatType6": {
+          "label": "其他癌症家族史－其他父系親屬第 6 位癌別"
+        },
+        "fit.t2PatType7": {
+          "label": "其他癌症家族史－其他父系親屬第 7 位癌別"
+        },
+        "fit.t2PatType8": {
+          "label": "其他癌症家族史－其他父系親屬第 8 位癌別"
+        },
+        "fit.t2PatType9": {
+          "label": "其他癌症家族史－其他父系親屬第 9 位癌別"
+        },
+        "fit.t2PatType10": {
+          "label": "其他癌症家族史－其他父系親屬第 10 位癌別"
         },
         "fit.t2PatAge1": {
           "label": "其他癌症家族史－其他父系親屬第 1 位罹癌年紀（歲）"
@@ -1942,11 +2038,38 @@
         "fit.t2PatAge10": {
           "label": "其他癌症家族史－其他父系親屬第 10 位罹癌年紀（歲）"
         },
-        "fit.t2MatType": {
-          "label": "其他癌症家族史－其他母系親屬癌別"
-        },
         "fit.t2MatN": {
           "label": "其他癌症家族史－其他母系親屬罹癌人數"
+        },
+        "fit.t2MatType1": {
+          "label": "其他癌症家族史－其他母系親屬第 1 位癌別"
+        },
+        "fit.t2MatType2": {
+          "label": "其他癌症家族史－其他母系親屬第 2 位癌別"
+        },
+        "fit.t2MatType3": {
+          "label": "其他癌症家族史－其他母系親屬第 3 位癌別"
+        },
+        "fit.t2MatType4": {
+          "label": "其他癌症家族史－其他母系親屬第 4 位癌別"
+        },
+        "fit.t2MatType5": {
+          "label": "其他癌症家族史－其他母系親屬第 5 位癌別"
+        },
+        "fit.t2MatType6": {
+          "label": "其他癌症家族史－其他母系親屬第 6 位癌別"
+        },
+        "fit.t2MatType7": {
+          "label": "其他癌症家族史－其他母系親屬第 7 位癌別"
+        },
+        "fit.t2MatType8": {
+          "label": "其他癌症家族史－其他母系親屬第 8 位癌別"
+        },
+        "fit.t2MatType9": {
+          "label": "其他癌症家族史－其他母系親屬第 9 位癌別"
+        },
+        "fit.t2MatType10": {
+          "label": "其他癌症家族史－其他母系親屬第 10 位癌別"
         },
         "fit.t2MatAge1": {
           "label": "其他癌症家族史－其他母系親屬第 1 位罹癌年紀（歲）"
@@ -2320,6 +2443,9 @@
         "profile.addrFloor": {
           "label": "現住址－樓"
         },
+        "profile.addrFloorSub": {
+          "label": "現住址－樓之"
+        },
         "profile.sex": {
           "label": "性別",
           "options": {
@@ -2431,20 +2557,6 @@
           "options": {
             "1": "沒有",
             "2": "有"
-          }
-        },
-        "adult.depMood": {
-          "label": "過去兩週，你是否感覺情緒低落、沮喪或沒有希望？",
-          "options": {
-            "N": "否",
-            "Y": "是"
-          }
-        },
-        "adult.depInterest": {
-          "label": "過去兩週，你是否感覺做事情失去興趣或樂趣？",
-          "options": {
-            "N": "否",
-            "Y": "是"
           }
         }
       },
@@ -3238,7 +3350,11 @@
           "label": "資料上傳同意書簽署日期（日）"
         }
       },
-      "staff_data": {}
+      "staff_data": {
+        "labor.chartNo": {
+          "label": "病歷號"
+        }
+      }
     }
   }
 }

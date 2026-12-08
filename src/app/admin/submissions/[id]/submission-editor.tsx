@@ -259,7 +259,7 @@ export function SubmissionEditor(props: Props) {
               <h2 className="staff__title" id="staff-title">
                 {props.formId === 'labor' ? '院所確認' : '院所填寫區'}
               </h2>
-              <p className="staff__desc">{props.formId === 'labor' ? '由院所人員核對民眾填寫內容。' : editable ? '由醫療院所及檢驗單位填寫；內容會自動儲存。' : '已鎖定，無法修改。'}</p>
+              <p className="staff__desc">{props.formId === 'labor' ? (editable ? '由院所人員核對民眾填寫內容；病歷號會自動儲存。' : '已鎖定，無法修改。') : editable ? '由醫療院所及檢驗單位填寫；內容會自動儲存。' : '已鎖定，無法修改。'}</p>
             </div>
           </header>
           <FormContext.Provider value={staff.ctx}>
@@ -282,7 +282,7 @@ export function SubmissionEditor(props: Props) {
           {/* 填完院所區就在這裡送出 */}
           <div className="staff__actions">
             <div className="staff__buttons">
-              {editable && props.formId !== 'labor' && (
+              {editable && (
                 <span className="staff__save" aria-live="polite">
                   {saveNote}
                 </span>

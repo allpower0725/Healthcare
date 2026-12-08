@@ -153,18 +153,24 @@ describe('HPV 民眾區驗證', () => {
 });
 
 describe('HPV 院所區', () => {
-  it('預設值：本國身分證預選本國籍、帶入本院代碼與今天日期', () => {
+  it('預設值：本國身分證預選本國籍、帶入本院代碼、今天日期與合作檢驗所；無法判讀重做不預選', () => {
     const defaults = hpvDef.staffDefaults(sanitize(hpvDef, 'public', hpvPublicSample()), NOW);
     expect(defaults).toMatchObject({
       'hpv.nationality': '1',
       'hpv.van': '1',
       'hpv.pay': '1',
-      'hpv.redo': '2',
       'hpv.collectOrg': '1536151042',
       'hpv.collectY': '115',
       'hpv.collectM': '10',
       'hpv.collectD': '24',
+      'hpv.lab': '聯合醫事檢驗所 健保代號:JY03290030',
     });
+    expect(defaults).not.toHaveProperty('hpv.redo');
+    const staff = sanitize(hpvDef, 'staff', defaults);
+    expect(staff['hpv.redo']).toBe('');
+    expect(staff['hpv.lab']).toBe('聯合醫事檢驗所 健保代號:JY03290030');
+    // 改版前只存 10 碼機構代碼的舊資料照常保留
+    expect(sanitize(hpvDef, 'staff', { 'hpv.lab': '1536151042' })['hpv.lab']).toBe('1536151042');
     const foreign = hpvDef.staffDefaults(
       sanitize(hpvDef, 'public', { ...hpvPublicSample(), 'profile.idNo': 'P12345678' }),
       NOW,

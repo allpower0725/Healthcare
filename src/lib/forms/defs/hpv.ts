@@ -3,7 +3,7 @@ import type { FormValues } from '@/db/schema';
 import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { isTaiwanCitizenId, todayRoc } from '../format';
-import { HOSPITAL_CODE } from '../hospital';
+import { HOSPITAL_CODE, LAB_CODE, LAB_NAME } from '../hospital';
 import {
   type Option,
   optionValues,
@@ -227,7 +227,8 @@ const fields: Record<string, FieldSpec> = {
   'hpv.collectorRole': choice('staff', O.collectorRole),
   'hpv.withPap': choice('staff', O.withPap),
   'hpv.purpose': choice('staff', O.purpose),
-  'hpv.lab': staffText(10, { digits: true }),
+  // 2026-12-08 起由 10 碼機構代碼改為名稱及代碼（預設合作檢驗所）
+  'hpv.lab': staffText(40),
   'hpv.specimenNo': staffText(30),
   ...staffDate('hpv.recv'),
   ...staffDate('hpv.report'),
@@ -288,11 +289,12 @@ export const hpvDef: FormDef = {
       'hpv.nationality': isTaiwanCitizenId(idNo) ? '1' : '2',
       'hpv.van': '1',
       'hpv.pay': '1',
-      'hpv.redo': '2',
+      // 無法判讀重做不預選
       'hpv.collectOrg': HOSPITAL_CODE,
       'hpv.collectY': today.y,
       'hpv.collectM': today.m,
       'hpv.collectD': today.d,
+      'hpv.lab': `${LAB_NAME} 健保代號:${LAB_CODE}`,
     };
   },
 };

@@ -491,7 +491,7 @@ export function RegionInputs({ countyKey, townKey }: { countyKey: string; townKe
   );
 }
 
-/** 現住址：縣市、鄉鎮市區、村里、鄰、路街、段、巷、弄、號、樓 */
+/** 現住址：縣市、鄉鎮市區、村里、鄰、路街、段、巷、弄、號、樓、之（幾樓之幾） */
 export function AddressInputs({ prefix }: { prefix: string }) {
   const affix = (key: string, unit: string, max: number, cls: string, aria: string, numeric = true) => (
     <label className={`addr__item ${cls}`}>
@@ -526,6 +526,12 @@ export function AddressInputs({ prefix }: { prefix: string }) {
       {affix('Alley', '弄', 6, 'addr__item--sm', '弄（選填）')}
       {affix('No', '號', 10, 'addr__item--md', '號', false)}
       {affix('Floor', '樓', 8, 'addr__item--md', '樓（選填）', false)}
+      <label className="addr__item addr__item--md">
+        <span className="affix">
+          <span className="affix__text">之</span>
+          <TextInput name={`${prefix}FloorSub`} maxLength={4} inputMode="numeric" ariaLabel="樓之幾（選填）" />
+        </span>
+      </label>
     </div>
   );
 }

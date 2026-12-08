@@ -68,8 +68,8 @@ export function HpvStaff() {
       </StaffCard>
 
       <StaffCard title="檢驗資料" note="檢驗單位填寫">
-        <Field label={<><Req />檢驗實驗室（機構代碼）</>} htmlFor="s-lab">
-          <TextInput name="hpv.lab" id="s-lab" maxLength={10} digits />
+        <Field label={<><Req />檢驗實驗室（名稱及代碼）</>} htmlFor="s-lab">
+          <TextInput name="hpv.lab" id="s-lab" maxLength={40} />
         </Field>
         <Field label={<><Req />檢體編號</>} htmlFor="s-specimen">
           <TextInput name="hpv.specimenNo" id="s-specimen" maxLength={30} />

@@ -56,12 +56,13 @@ describe('成人預防保健：民眾區', () => {
     expect(clean['adult.medCause']).toBe('');
   });
 
-  it('憂鬱檢測兩題必答，只接受否（N）或是（Y）', () => {
-    expect(publicErrors({ 'adult.depMood': '', 'adult.depInterest': '1' })).toEqual({
-      'adult.depMood': '請選擇一個選項',
-      'adult.depInterest': '請選擇一個選項',
-    });
-    expect(publicErrors({ 'adult.depMood': 'Y', 'adult.depInterest': 'N' })).toEqual({});
+  it('已移除憂鬱檢測：不再定義兩題，舊資料送出時清掉、不要求作答', () => {
+    expect(adultDef.fields['adult.depMood']).toBeUndefined();
+    expect(adultDef.fields['adult.depInterest']).toBeUndefined();
+    const clean = sanitize(adultDef, 'public', { ...adultPublicSample(), 'adult.depMood': 'N', 'adult.depInterest': 'Y' });
+    expect(clean).not.toHaveProperty('adult.depMood');
+    expect(clean).not.toHaveProperty('adult.depInterest');
+    expect(publicErrors({})).toEqual({});
   });
 });
 
@@ -75,7 +76,7 @@ describe('成人預防保健：院所區', () => {
       'adult.org': '烏日澄清醫院 1536151042',
       'adult.counsel': ['exercise', 'weight', 'diet', 'risk'],
       'adult.dualOrg': '烏日澄清醫院 1536151042',
-      'adult.dualAddr': '臺中市烏日區樹義里光明路419號',
+      'adult.dualAddr': '臺中市烏日區前竹里光明路419號',
       'adult.resCough': '2',
       'adult.gluRef': '',
       'adult.s2Y': '',

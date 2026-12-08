@@ -4,7 +4,7 @@ import type { FormValues } from '@/db/schema';
 import { chartNoField } from '../chart-no';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { todayRoc } from '../format';
-import { HOSPITAL_CODE, HOSPITAL_NAME } from '../hospital';
+import { HOSPITAL_CODE, HOSPITAL_NAME, LAB_CODE, LAB_NAME } from '../hospital';
 import {
   MOBILE_FIELDS,
   MOBILE_RULE,
@@ -109,7 +109,7 @@ export const FIT_RELATIVES: readonly { value: string; label: string; many: boole
   { value: 'Mat', label: '其他母系親屬', many: true, head: '其他母系親屬*' },
 ];
 
-/** 罹癌人數填幾位就出現幾格罹癌年紀，最多 10 格；超過時填最年輕的 10 位 */
+/** 罹癌人數填幾位就出現幾格罹癌年紀（其他癌症另有同樣格數的癌別），最多 10 格；超過時填最年輕的 10 位 */
 export const FIT_AGE_SLOTS = 10;
 /** 紙本每類家人只有 3 格：超過 3 位時列最年輕的 3 位（原表單附註） */
 export const FIT_PRINT_AGES = 3;
@@ -120,7 +120,7 @@ export function fitAgeSlots(count: string | string[] | undefined) {
   return Math.min(n, FIT_AGE_SLOTS);
 }
 
-/** 附表五之六的兩張家族罹癌表；其他癌症另填癌別 */
+/** 附表五之六的兩張家族罹癌表；其他癌症另填癌別（父母各一項，其他家人每一位各一項） */
 export const FIT_ANNEX_TABLES = [
   { key: 'fit.t1', when: 'fit.famCrc=1', title: '大腸直腸癌家族史', question: '哪些家人得過大腸直腸癌？', withType: false },
   {
@@ -196,7 +196,7 @@ const dateKeys = (prefix: string) => [`${prefix}Y`, `${prefix}M`, `${prefix}D`] 
 /** 罹癌年紀第 i 格的顯示條件：父母只有一格；可能多位的家人依罹癌人數出現 */
 const ageShown = (k: string, many: boolean, i: number) => (many ? [`${k}N>=${i}`] : []);
 
-/** 家族罹癌表：勾選家人，再填癌別、罹癌人數、罹癌年紀（勾了的家人皆必填） */
+/** 家族罹癌表：勾選家人，再填癌別、罹癌人數、罹癌年紀（勾了的家人皆必填）；可能多位的家人每一位各填癌別與年紀 */
 function annexTableFields(table: (typeof FIT_ANNEX_TABLES)[number]): Record<string, FieldSpec> {
   const shown = [...ANNEX_AGREED, table.when];
   const out: Record<string, FieldSpec> = {
@@ -210,8 +210,13 @@ function annexTableFields(table: (typeof FIT_ANNEX_TABLES)[number]): Record<stri
   for (const r of FIT_RELATIVES) {
     const showIf = [...shown, `${table.key}Rel=${r.value}`];
     const k = `${table.key}${r.value}`;
-    if (table.withType) out[`${k}Type`] = text('public', 12, { showIf });
+    if (table.withType && !r.many) out[`${k}Type`] = text('public', 12, { showIf });
     if (r.many) out[`${k}N`] = text('public', 2, { digits: true, showIf });
+    if (table.withType && r.many) {
+      for (let i = 1; i <= FIT_AGE_SLOTS; i++) {
+        out[`${k}Type${i}`] = text('public', 12, { showIf: [...showIf, ...ageShown(k, true, i)] });
+      }
+    }
     for (let i = 1; i <= (r.many ? FIT_AGE_SLOTS : 1); i++) {
       out[`${k}Age${i}`] = text('public', 3, { digits: true, showIf: [...showIf, ...ageShown(k, r.many, i)] });
     }
@@ -219,14 +224,14 @@ function annexTableFields(table: (typeof FIT_ANNEX_TABLES)[number]): Record<stri
   return out;
 }
 
-/** 家族罹癌表的必填：其他癌症的癌別、罹癌人數、每一格罹癌年紀（同一家人的年紀共用一個規則 id） */
+/** 家族罹癌表的必填：其他癌症的癌別、罹癌人數、每一格罹癌年紀（同一家人的每格癌別、每格年紀各共用一個規則 id） */
 function annexTableRules(table: (typeof FIT_ANNEX_TABLES)[number]): Rule[] {
   const shown = [...ANNEX_AGREED, table.when];
   return FIT_RELATIVES.flatMap((r): Rule[] => {
     const showIf = [...shown, `${table.key}Rel=${r.value}`];
     const k = `${table.key}${r.value}`;
     return [
-      ...(table.withType
+      ...(table.withType && !r.many
         ? [{ id: `${k}Type`, type: 'text', keys: [`${k}Type`], required: true, msg: '請填寫癌別', showIf } satisfies Rule]
         : []),
       ...(r.many
@@ -243,6 +248,16 @@ function annexTableRules(table: (typeof FIT_ANNEX_TABLES)[number]): Rule[] {
             } satisfies Rule,
           ]
         : []),
+      ...(table.withType && r.many
+        ? Array.from({ length: FIT_AGE_SLOTS }, (_, i): Rule => ({
+            id: `${k}Types`,
+            type: 'text',
+            keys: [`${k}Type${i + 1}`],
+            required: true,
+            msg: '請填寫每一位的癌別',
+            showIf: [...showIf, ...ageShown(k, true, i + 1)],
+          }))
+        : []),
       ...Array.from({ length: r.many ? FIT_AGE_SLOTS : 1 }, (_, i): Rule => ({
         id: `${k}Ages`,
         type: 'text',
@@ -253,6 +268,30 @@ function annexTableRules(table: (typeof FIT_ANNEX_TABLES)[number]): Rule[] {
       })),
     ];
   });
+}
+
+/**
+ * 改版前（2026-12-08 前）其他癌症的子女、兄弟／姊妹、其他父系／母系親屬只有一個共用癌別 `…Type`。
+ * 民眾修改重送時，把舊癌別帶入每一位的癌別欄（`…Type1`～），由民眾確認或修改；舊 key 不再送出。
+ */
+export function prepareFitDraft(values: FormValues): FormValues {
+  let next = values;
+  for (const table of FIT_ANNEX_TABLES) {
+    if (!table.withType) continue;
+    for (const r of FIT_RELATIVES) {
+      if (!r.many) continue;
+      const k = `${table.key}${r.value}`;
+      const legacy = values[`${k}Type`];
+      if (typeof legacy !== 'string') continue;
+      next = { ...next };
+      delete next[`${k}Type`];
+      if (!legacy.trim()) continue;
+      const lastAge = Array.from({ length: FIT_AGE_SLOTS }, (_, i) => i + 1).filter((i) => values[`${k}Age${i}`]).at(-1) ?? 0;
+      const count = Math.max(fitAgeSlots(values[`${k}N`]), lastAge, 1);
+      for (let i = 1; i <= count; i++) if (!next[`${k}Type${i}`]) next[`${k}Type${i}`] = legacy;
+    }
+  }
+  return next;
 }
 
 /** 衛教指引檢核表的一欄評值 */
@@ -394,6 +433,9 @@ export const fitDef: FormDef = {
       'fit.visitY': today.y,
       'fit.visitM': today.m,
       'fit.visitD': today.d,
+      // 檢驗機構預設合作檢驗所，定量試劑預選 Eiken
+      'fit.lab': `${LAB_NAME}/${LAB_CODE}`,
+      'fit.reagent': '0',
       'fit.edu1Y': today.y,
       'fit.edu1M': today.m,
       'fit.edu1D': today.d,

@@ -3,7 +3,7 @@
 import { useText } from '@/components/forms/context';
 import { Checks, Choices, CountySelect, Field, Flag, ShowIf, TextInput } from '@/components/forms/fields';
 import { ProfileSection, StepCard } from '@/components/forms/sections';
-import { ADULT_BEHAVIORS, ADULT_DEPRESSION, ADULT_OPTIONS as O } from '@/lib/forms/defs/adult';
+import { ADULT_BEHAVIORS, ADULT_OPTIONS as O } from '@/lib/forms/defs/adult';
 import { ABORIGINAL, SEX } from '@/lib/forms/profile';
 
 function CurrentCounty() {
@@ -32,7 +32,7 @@ function QuestionList({ questions }: { questions: typeof ADULT_BEHAVIORS }) {
   ));
 }
 
-/** 成人預防保健民眾填寫區（原表單紅框內的欄位）：基本資料 → 其他個人資料 → 疾病史與家族史 → 健康行為 → 憂鬱檢測 */
+/** 成人預防保健民眾填寫區（原表單紅框內的欄位）：基本資料 → 其他個人資料 → 疾病史與家族史 → 健康行為 */
 export function AdultPublic({ prefilled }: { prefilled: boolean }) {
   return (
     <>
@@ -120,10 +120,6 @@ export function AdultPublic({ prefilled }: { prefilled: boolean }) {
 
       <StepCard no={4} title="健康行為" desc="請依最近的實際情形回答。">
         <QuestionList questions={ADULT_BEHAVIORS} />
-      </StepCard>
-
-      <StepCard no={5} title="憂鬱檢測" desc="請依過去兩週的感受回答。">
-        <QuestionList questions={ADULT_DEPRESSION} />
       </StepCard>
     </>
   );

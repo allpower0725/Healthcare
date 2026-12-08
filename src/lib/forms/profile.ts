@@ -56,6 +56,8 @@ export const PROFILE_FIELDS: Record<string, FieldSpec> = {
   'profile.addrAlley': text(6),
   'profile.addrNo': text(10),
   'profile.addrFloor': text(8),
+  /** 幾樓之幾的「之」後號碼（選填） */
+  'profile.addrFloorSub': text(4),
 };
 
 export const PROFILE_RULES: readonly Rule[] = [

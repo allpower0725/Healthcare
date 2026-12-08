@@ -2,7 +2,6 @@
 import { Fragment } from 'react';
 import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 import {
-  ADULT_DEPRESSION,
   ADULT_LABS,
   ADULT_LABS2,
   ADULT_OPTIONS,
@@ -16,7 +15,6 @@ import { splitSuffix } from '@/lib/forms/format';
 import { EDUCATION } from '@/lib/forms/profile';
 
 const TRI = '"△"';
-const NUMERALS = ['一', '二'];
 const text = (v: number | null) => (v == null ? '' : String(v));
 
 export function AdultPrint({ data: raw }: { data: PrintData }) {
@@ -185,7 +183,7 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
                           <Opt k="d.roadSfx" v="路">路</Opt>（<Opt k="d.roadSfx" v="街">街</Opt>）
                           <Fill k="profile.addrSec" w="8mm" />段<Fill k="profile.addrLane" w="10mm" />巷
                           <Fill k="profile.addrAlley" w="10mm" />弄<Fill k="profile.addrNo" w="12mm" />號
-                          <Fill k="profile.addrFloor" w="12mm" />樓
+                          <Fill k="profile.addrFloor" w="12mm" />樓之<Fill k="profile.addrFloorSub" w="8mm" />
                         </p>
                       </td>
                     </tr>
@@ -302,21 +300,6 @@ export function AdultPrint({ data: raw }: { data: PrintData }) {
                   五、您是否出現咳嗽超過二週的情形？ <Cb k="adult.cough" v="1" />
                   沒有 <Cb k="adult.cough" v="2" />有
                 </p>
-              </td>
-            </tr>
-            <tr>
-              <th>憂鬱檢測</th>
-              <td>
-                <div className="pa-dep">
-                  {ADULT_DEPRESSION.map((q, i) => (
-                    <Fragment key={q.key}>
-                      <span>
-                        {NUMERALS[i]}、{q.title}
-                      </span>
-                      <span>{cbs(q.key, q.options)}</span>
-                    </Fragment>
-                  ))}
-                </div>
               </td>
             </tr>
           </tbody>

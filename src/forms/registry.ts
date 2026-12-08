@@ -4,6 +4,7 @@ import type { ComponentType } from 'react';
 import type { FormValues } from '@/db/schema';
 import type { FormId } from '@/lib/forms/catalog';
 import { adultOnSet } from '@/lib/forms/defs/adult';
+import { prepareFitDraft } from '@/lib/forms/defs/fit';
 import { hpOnSet } from '@/lib/forms/defs/hp';
 import { laborUploadOnSet, prepareLaborUploadDraft } from '@/lib/forms/defs/labor-upload';
 import { AdultPublic } from './adult/public';
@@ -36,7 +37,7 @@ const FORM_UI: Partial<Record<FormId, FormUi>> = {
   pap: { Public: PapPublic, Staff: PapStaff },
   oral: { Public: OralPublic, Staff: OralStaff },
   hp: { Public: HpPublic, Staff: HpStaff, onSet: hpOnSet },
-  fit: { Public: FitPublic, Staff: FitStaff },
+  fit: { Public: FitPublic, Staff: FitStaff, prepareDraft: prepareFitDraft },
   adult: { Public: AdultPublic, Staff: AdultStaff, onSet: adultOnSet },
   labor: { Public: LaborPublic, Staff: LaborStaff, onSet: laborUploadOnSet, prepareDraft: prepareLaborUploadDraft },
 };

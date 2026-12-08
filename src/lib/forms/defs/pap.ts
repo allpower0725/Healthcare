@@ -2,7 +2,7 @@
 import type { FormValues } from '@/db/schema';
 import type { FieldSpec, FormDef, Rule } from '../engine';
 import { isTaiwanCitizenId, todayRoc } from '../format';
-import { HOSPITAL_CODE, HOSPITAL_NAME } from '../hospital';
+import { HOSPITAL_CODE, HOSPITAL_NAME, PATHOLOGY_CODE, PATHOLOGY_NAME } from '../hospital';
 import {
   type Option,
   optionValues,
@@ -302,12 +302,17 @@ export const papDef: FormDef = {
       'pap.van': '1',
       'pap.pay': '1',
       'pap.redo': '2',
-      // 抹片資料的選項（雙子宮頸、做抹片目的等）不預選，由採檢人員逐項勾選
+      // 採檢醫療機構的抹片資料選項（雙子宮頸、做抹片目的等）不預選，由採檢人員逐項勾選
       'pap.collectOrgName': HOSPITAL_NAME,
       'pap.collectOrgCode': HOSPITAL_CODE,
       'pap.collectY': today.y,
       'pap.collectM': today.m,
       'pap.collectD': today.d,
+      // 病理醫療機構：判讀機構預設合作的病理中心，檢體種類預選常規抹片、閱片方式預選人工
+      'pap.readOrgName': PATHOLOGY_NAME,
+      'pap.readOrgCode': PATHOLOGY_CODE,
+      'pap.specimenType': '1',
+      'pap.readMethod': '1',
     };
   },
 };

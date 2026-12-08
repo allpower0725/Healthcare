@@ -24,10 +24,11 @@
   box-shadow: var(--shadow);
 }
 
-/* 每頁右上角的病歷號：帶入院所區填寫的病歷號，沒填則留白供手寫；位置避開印表機不可列印的邊緣 */
+/* 每頁右上角的病歷號：帶入院所區填寫的病歷號，沒填則留白供手寫；位置避開印表機不可列印的邊緣
+   （實際列印時上緣會被裁到一點，2026-12-08 起再下移 3px） */
 .ps .ps-mrn {
   position: absolute;
-  top: 3.6mm;
+  top: calc(3.6mm + 3px);
   right: 10mm;
   z-index: 2;
   display: flex;
@@ -206,11 +207,10 @@
 .pa-in .ps-cells > i { width: 4.6mm; height: 5mm; line-height: 4.8mm; border-style: dashed; }
 .pa-in .ps-cb { margin-left: 0; }
 .pa-addr p { line-height: 1.6; }
-/* 身體檢查（頸部以下）與憂鬱檢測：同欄的勾選框起點對齊 */
+/* 身體檢查（頸部以下）：同欄的勾選框起點對齊 */
 .pa-exam { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
 .pa-exam > span { white-space: nowrap; }
 .pa-exam__name { display: inline-block; min-width: 4em; text-align: justify; text-align-last: justify; }
-.pa-dep { display: grid; grid-template-columns: max-content max-content; column-gap: 2mm; }
 .pa-ind { padding-left: 1em; }
 .pa-ind2 { padding-left: 2em; }
 .pa-vert { display: block; margin: 0 auto; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 3mm; }
@@ -304,7 +304,9 @@
 .pf-edu { font-size: calc(10pt + 2px); }
 .ps--fit .pf-edu .ps-title { font-size: calc(15pt + 2px); }
 .pf-check td:first-child { width: 26%; }
-.pf-fam { margin: 1mm 0 3mm; font-size: 9pt; }
+/* 欄寬固定平均分配：每一位的癌別較長時在格內換行，不撐開其他欄 */
+.pf-fam { margin: 1mm 0 3mm; font-size: 9pt; table-layout: fixed; }
+.pf-fam td { overflow-wrap: anywhere; }
 .pf-fam th, .pf-fam td { height: 7mm; padding: .5mm 1mm; }
 .pf-fam th:first-child { width: 12%; }
 .pf-note { font-size: 8.5pt; line-height: 1.5; }

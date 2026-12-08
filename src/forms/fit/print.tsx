@@ -35,13 +35,22 @@ export function FitPrint({ data }: { data: PrintData }) {
     </>
   );
   const annex = conditionsHold(FIT_ANNEX, data as FormValues);
-  /** 紙本的罹癌年紀：父母一格；其他家人三格，超過三位時列最年輕的三位（原表單附註） */
-  const printedAges = (base: string, many: boolean) => {
-    if (!many) return [val(`${base}Age1`)];
-    const ages = range(FIT_AGE_SLOTS).map((n) => val(`${base}Age${n}`)).filter(Boolean);
-    const shown = ages.length > FIT_PRINT_AGES ? [...ages].sort((a, b) => Number(a) - Number(b)).slice(0, FIT_PRINT_AGES) : ages;
-    return range(FIT_PRINT_AGES).map((n) => shown[n - 1] ?? '');
+  /**
+   * 紙本的罹癌者：父母一格；其他家人三格，超過三位時列最年輕的三位（原表單附註）。
+   * 其他癌症的每一位癌別跟著同一位的年紀印在上方同一欄。
+   */
+  const printedPersons = (base: string, many: boolean) => {
+    if (!many) return [{ age: val(`${base}Age1`), type: val(`${base}Type`) }];
+    const persons = range(FIT_AGE_SLOTS)
+      .map((n) => ({ age: val(`${base}Age${n}`), type: val(`${base}Type${n}`) }))
+      .filter((p) => p.age || p.type);
+    const ageOf = (p: { age: string }) => (p.age ? Number(p.age) : Number.MAX_SAFE_INTEGER);
+    const shown = persons.length > FIT_PRINT_AGES ? [...persons].sort((a, b) => ageOf(a) - ageOf(b)).slice(0, FIT_PRINT_AGES) : persons;
+    return range(FIT_PRINT_AGES).map((n) => shown[n - 1] ?? { age: '', type: '' });
   };
+  /** 改版前子女等家人共填一個癌別：沒有每一位的癌別時，照舊印在合併的一格 */
+  const legacyType = (base: string) =>
+    val(`${base}Type`) && range(FIT_AGE_SLOTS).every((n) => !val(`${base}Type${n}`)) ? val(`${base}Type`) : '';
 
   return (
     <div className="ps ps--fit">
@@ -141,7 +150,7 @@ export function FitPrint({ data }: { data: PrintData }) {
           </span>
           <Fill k="profile.addrSec" w="8mm" />段<Fill k="profile.addrLane" w="9mm" />巷
           <Fill k="profile.addrAlley" w="9mm" />弄<Fill k="profile.addrNo" w="10mm" />號
-          <Fill k="profile.addrFloor" w="8mm" />樓
+          <Fill k="profile.addrFloor" w="8mm" />樓之<Fill k="profile.addrFloorSub" w="6mm" />
         </p>
         <p>
           教育:
@@ -416,11 +425,17 @@ export function FitPrint({ data }: { data: PrintData }) {
                   {t.withType && (
                     <tr>
                       <th className="c">癌別</th>
-                      {FIT_RELATIVES.map((r) => (
-                        <td key={r.value} className="c" colSpan={r.many ? FIT_PRINT_AGES : undefined}>
-                          {val(`${t.key}${r.value}Type`)}
-                        </td>
-                      ))}
+                      {FIT_RELATIVES.flatMap((r) => {
+                        const base = `${t.key}${r.value}`;
+                        const legacy = r.many ? legacyType(base) : '';
+                        return legacy
+                          ? [<td key={r.value} className="c" colSpan={FIT_PRINT_AGES}>{legacy}</td>]
+                          : printedPersons(base, r.many).map((p, i) => (
+                              <td key={`${r.value}${i}`} className="c">
+                                {p.type}
+                              </td>
+                            ));
+                      })}
                     </tr>
                   )}
                   <tr>
@@ -438,9 +453,9 @@ export function FitPrint({ data }: { data: PrintData }) {
                   <tr>
                     <th className="c">罹癌年紀</th>
                     {FIT_RELATIVES.flatMap((r) =>
-                      printedAges(`${t.key}${r.value}`, r.many).map((age, i) => (
+                      printedPersons(`${t.key}${r.value}`, r.many).map((p, i) => (
                         <td key={`${r.value}${i}`} className="c">
-                          {age}
+                          {p.age}
                         </td>
                       )),
                     )}

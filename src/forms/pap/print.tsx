@@ -106,7 +106,7 @@ export function PapPrint({ data }: { data: PrintData }) {
             </p>
             <p className="ps-ind">
               <Fill k="profile.addrLane" w="9mm" />巷<Fill k="profile.addrAlley" w="9mm" />弄
-              <Fill k="profile.addrNo" w="10mm" />號<Fill k="profile.addrFloor" w="8mm" />樓-
+              <Fill k="profile.addrNo" w="10mm" />號<Fill k="profile.addrFloor" w="8mm" />樓之<Fill k="profile.addrFloorSub" w="6mm" />-
               <Cells n={4} line />
             </p>
             <p className="ps-note">(鄉鎮代碼)</p>

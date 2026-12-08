@@ -71,6 +71,49 @@ function AnnexAges({ base, relative }: { base: string; relative: (typeof FIT_REL
   );
 }
 
+/**
+ * 其他癌症家族史中可能多位的家人：罹癌人數填幾位，就出現幾列「第 i 位」的癌別與罹癌年紀（最多 FIT_AGE_SLOTS 列）。
+ * 唯讀檢視（例：後台查看）保留舊資料：改版前共填的一個癌別、人數欄改版前已填的年紀照樣列出。
+ */
+function AnnexPersons({ base, relative }: { base: string; relative: (typeof FIT_RELATIVES)[number] }) {
+  const { values, readOnly } = useFormContext();
+  const slots = fitAgeSlots(values[`${base}N`]);
+  const filled = readOnly
+    ? Array.from({ length: FIT_AGE_SLOTS }, (_, i) => i + 1).filter((i) => values[`${base}Age${i}`] || values[`${base}Type${i}`]).at(-1) ?? 0
+    : 0;
+  const count = Math.max(slots, filled);
+  const legacy = readOnly ? values[`${base}Type`] : undefined;
+  const over = Number(values[`${base}N`]) > FIT_AGE_SLOTS;
+  const rows = Array.from({ length: count }, (_, i) => i + 1);
+  return (
+    <>
+      {typeof legacy === 'string' && legacy && <p className="persons__legacy">癌別（改版前共填一項）：{legacy}</p>}
+      {count > 0 && (
+        <div className="persons">
+          <Field rule={`${base}Types`} role="group" className="ages persons__types" label="癌別">
+            <span className="persons__inputs">
+              {rows.map((i) => (
+                <span key={i} className="affix">
+                  <span className="affix__text">{`第 ${i} 位`}</span>
+                  <TextInput name={`${base}Type${i}`} maxLength={12} ariaLabel={`${relative.label}第 ${i} 位癌別`} />
+                </span>
+              ))}
+            </span>
+          </Field>
+          <Field rule={`${base}Ages`} role="group" className="ages persons__ages" label="罹癌年紀（歲）">
+            <span className="persons__inputs">
+              {rows.map((i) => (
+                <TextInput key={i} name={`${base}Age${i}`} maxLength={3} digits ariaLabel={`${relative.label}第 ${i} 位罹癌年紀`} />
+              ))}
+            </span>
+          </Field>
+        </div>
+      )}
+      {over && <p className="field__hint persons__hint">{`超過 ${FIT_AGE_SLOTS} 位時，請填最年輕的 ${FIT_AGE_SLOTS} 位。`}</p>}
+    </>
+  );
+}
+
 /** 附表五之六的家族罹癌表：先勾選哪些家人，再填每位家人的癌別、罹癌人數、罹癌年紀（皆必填） */
 function AnnexTable({ table }: { table: (typeof FIT_ANNEX_TABLES)[number] }) {
   const k = table.key;
@@ -93,7 +136,7 @@ function AnnexTable({ table }: { table: (typeof FIT_ANNEX_TABLES)[number] }) {
               <div className="famrow">
                 <p className="famrow__title">{r.label}</p>
                 <div className="inline-fields">
-                  {table.withType && (
+                  {table.withType && !r.many && (
                     <Field rule={`${base}Type`}>
                       <span className="affix affix--wide">
                         <span className="affix__text">癌別</span>
@@ -110,7 +153,7 @@ function AnnexTable({ table }: { table: (typeof FIT_ANNEX_TABLES)[number] }) {
                       </span>
                     </Field>
                   )}
-                  <AnnexAges base={base} relative={r} />
+                  {table.withType && r.many ? <AnnexPersons base={base} relative={r} /> : <AnnexAges base={base} relative={r} />}
                 </div>
               </div>
             </ShowIf>

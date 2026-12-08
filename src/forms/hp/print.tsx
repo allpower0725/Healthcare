@@ -99,7 +99,7 @@ export function HpPrint({ data }: { data: PrintData }) {
           </span>
           <Fill k="profile.addrSec" w="8mm" />段<Fill k="profile.addrLane" w="9mm" />巷
           <Fill k="profile.addrAlley" w="9mm" />弄<Fill k="profile.addrNo" w="10mm" />號
-          <Fill k="profile.addrFloor" w="8mm" />樓
+          <Fill k="profile.addrFloor" w="8mm" />樓之<Fill k="profile.addrFloorSub" w="6mm" />
         </p>
         <p>
           教　育：

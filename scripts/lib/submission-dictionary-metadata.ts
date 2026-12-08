@@ -1,5 +1,5 @@
 // 共用資料字典的中文名稱與選項；key 和選項代碼由產生器核對實際表單定義。
-import { ADULT_BEHAVIORS, ADULT_DEPRESSION, ADULT_EXAMS, ADULT_LABS, ADULT_LABS2, ADULT_OPTIONS, ADULT_RESULTS, ADULT_RISKS, ADULT_STAFF, resultOptions } from '../../src/lib/forms/defs/adult';
+import { ADULT_BEHAVIORS, ADULT_EXAMS, ADULT_LABS, ADULT_LABS2, ADULT_OPTIONS, ADULT_RESULTS, ADULT_RISKS, ADULT_STAFF, resultOptions } from '../../src/lib/forms/defs/adult';
 import { FIT_AGE_SLOTS, FIT_ANNEX_TABLES, FIT_CHECKLIST, FIT_OPTIONS, FIT_RELATIVES } from '../../src/lib/forms/defs/fit';
 import { HP_FAMILY, HP_LIFESTYLE, HP_OPTIONS } from '../../src/lib/forms/defs/hp';
 import { HPV_QUESTIONS, HPV_STAFF_OPTIONS } from '../../src/lib/forms/defs/hpv';
@@ -33,7 +33,7 @@ labels('profile.', {
   edu: '教育程度', sex: '性別', aboriginal: '是否為原住民', tribe: '原住民族別', mobile: '手機號碼',
   addrCounty: '現住址－縣市', addrTown: '現住址－鄉鎮市區', addrVillage: '現住址－村里', addrLin: '現住址－鄰',
   addrRoad: '現住址－路街', addrSec: '現住址－段', addrLane: '現住址－巷', addrAlley: '現住址－弄',
-  addrNo: '現住址－門牌號', addrFloor: '現住址－樓', regSame: '戶籍地與現住址相同',
+  addrNo: '現住址－門牌號', addrFloor: '現住址－樓', addrFloorSub: '現住址－樓之', regSame: '戶籍地與現住址相同',
   regCounty: '戶籍地－縣市', regTown: '戶籍地－鄉鎮市區',
 });
 date('profile.birth', '出生日期');
@@ -46,7 +46,7 @@ options('profile.', {
 // 院所區選填的病歷號（列印時帶入每頁右上角）；子宮頸抹片沿用 pap.chartNo。
 for (const formId of CHART_NO_FORMS) fieldLabels[chartNoKey(formId)] = '病歷號';
 
-for (const q of [...HPV_QUESTIONS, ...PAP_QUESTIONS, ...ADULT_BEHAVIORS, ...ADULT_DEPRESSION, ...HP_LIFESTYLE]) {
+for (const q of [...HPV_QUESTIONS, ...PAP_QUESTIONS, ...ADULT_BEHAVIORS, ...HP_LIFESTYLE]) {
   fieldLabels[q.key] = q.title;
   fieldOptions[q.key] = q.options;
 }
@@ -55,7 +55,7 @@ labels('hpv.', {
   sigConsent: '受檢者同意簽名', nationality: '國籍', van: '抹片車或社區巡迴服務', pay: '支付方式',
   redo: '無法判讀重做', schedule: '時程代碼', collectOrg: '採檢醫療機構代碼',
   sigCollector: '檢體取樣醫事人員簽名', collectorRole: '檢體取樣醫事人員身分別', withPap: '本次是否同時進行抹片檢查',
-  purpose: '做 HPV 檢查目的', lab: '檢驗實驗室機構代碼', specimenNo: '檢體編號', reagent: '檢驗試劑',
+  purpose: '做 HPV 檢查目的', lab: '檢驗實驗室名稱及代碼', specimenNo: '檢體編號', reagent: '檢驗試劑',
   reagentOther: '其他檢驗試劑名稱', judge: '檢驗結果是否可判讀', hr: '高風險 HPV 檢驗結果',
   hrTypes: '高風險 HPV 陽性型別', lr: '低風險 HPV 檢驗結果', lrTypes: '低風險 HPV 陽性型別',
   ot: '其他型別 HPV 檢驗結果', sigLab: '檢驗者簽名',
@@ -173,8 +173,9 @@ for (const table of FIT_ANNEX_TABLES) {
   for (const r of FIT_RELATIVES) {
     const k = table.key + r.value;
     const name = `${table.title}－${r.label}`;
-    if (table.withType) fieldLabels[k + 'Type'] = name + '癌別';
+    if (table.withType && !r.many) fieldLabels[k + 'Type'] = name + '癌別';
     if (r.many) fieldLabels[k + 'N'] = name + '罹癌人數';
+    if (table.withType && r.many) for (let i = 1; i <= FIT_AGE_SLOTS; i++) fieldLabels[k + 'Type' + i] = `${name}第 ${i} 位癌別`;
     for (let i = 1; i <= (r.many ? FIT_AGE_SLOTS : 1); i++) fieldLabels[k + 'Age' + i] = `${name}第 ${i} 位罹癌年紀（歲）`;
   }
 }

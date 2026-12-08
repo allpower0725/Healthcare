@@ -252,6 +252,53 @@ const required = (key: string, msg?: string, showIf?: Rule['showIf']): Rule => (
   showIf,
 });
 
+/** 勾選後要說明的文字欄：showIf 須含上層題目的完整條件（畫面隱藏的舊值仍留在填寫中的資料裡） */
+const requiredText = (key: string, msg: string, showIf: Rule['showIf']): Rule => ({
+  id: key,
+  type: 'text',
+  keys: [key],
+  required: true,
+  msg,
+  showIf,
+});
+
+/** 民國年與「不詳」擇一必填：勾了不詳就不檢查年份 */
+const yearOrUnknown = (key: string, msg: string, shown: string): Rule => ({
+  id: key,
+  type: 'number',
+  keys: [key],
+  required: true,
+  integer: true,
+  min: 1,
+  max: 999,
+  msg,
+  showIf: [shown, `${key}U!=1`],
+});
+
+/** 家族病史勾選兄弟姊妹、子女、其他時，人數（胃癌家族史可改勾「人數不詳」）及其他家人的稱謂必填 */
+function familyRules(key: string, unknownCount?: boolean): Rule[] {
+  const k = `hp.${key}`;
+  const or = unknownCount ? '，或勾選人數不詳' : '';
+  const count = (id: string, countKey: string, rel: string, msg: string, flagKey: string): Rule => ({
+    id,
+    type: 'number',
+    keys: [countKey],
+    required: true,
+    integer: true,
+    min: 1,
+    msg,
+    showIf: [`${k}=Y`, `${k}Rel=${rel}`, ...(unknownCount ? [`${flagKey}!=1`] : [])],
+  });
+  const otherMsg = `請填寫其他家人的稱謂及人數${or}`;
+  return [
+    count(`${k}Sib`, `${k}Sib`, 'sibling', `請填寫兄弟姊妹人數${or}`, `${k}SibU`),
+    count(`${k}Child`, `${k}Child`, 'child', `請填寫子女人數${or}`, `${k}ChildU`),
+    // 其他家人的稱謂與人數在同一列，共用一個規則 id
+    requiredText(`${k}Other`, otherMsg, [`${k}=Y`, `${k}Rel=other`]),
+    count(`${k}Other`, `${k}OtherN`, 'other', otherMsg, `${k}OtherU`),
+  ];
+}
+
 const publicRules: Rule[] = [
   ...PROFILE_RULES,
   ...SEX_ABORIGINAL_RULES,
@@ -259,14 +306,17 @@ const publicRules: Rule[] = [
   MOBILE_RULE,
   required('hp.religion'),
   required('hp.job'),
+  requiredText('hp.jobName', '請填寫職業', 'hp.job=Y'),
   required('hp.marital'),
   { id: 'hp.pmh', type: 'multi', keys: ['hp.pmh'], required: true, msg: '請至少選擇一項；沒有請選「無」' },
+  requiredText('hp.pmhOther', '請填寫其他疾病名稱', 'hp.pmh=other'),
+  yearOrUnknown('hp.pmhYear', '請填寫發生的民國年，或勾選不詳', PMH_DISEASE),
   required('hp.eradicate'),
   required('hp.endoscopy'),
-  { id: 'hp.pmhYear', type: 'number', keys: ['hp.pmhYear'], integer: true, min: 1, max: 999, showIf: PMH_DISEASE },
-  { id: 'hp.endoYear', type: 'number', keys: ['hp.endoYear'], integer: true, min: 1, max: 999, showIf: 'hp.endoscopy=Y' },
+  yearOrUnknown('hp.endoYear', '請填寫檢查的民國年，或勾選不詳', 'hp.endoscopy=Y'),
   required('hp.ppi'),
   required('hp.allergy'),
+  requiredText('hp.allergyDrug', '請填寫過敏藥物名稱', 'hp.allergy=Y'),
   ...HP_FAMILY.flatMap((f) => [
     required(`hp.${f.key}`),
     {
@@ -277,10 +327,16 @@ const publicRules: Rule[] = [
       msg: '請勾選是哪些家人',
       showIf: `hp.${f.key}=Y`,
     } satisfies Rule,
+    ...familyRules(f.key, f.unknownCount),
   ]),
   required('hp.meds'),
   { id: 'hp.medList', type: 'multi', keys: ['hp.medList'], required: true, msg: '請勾選服用的藥物', showIf: 'hp.meds=Y' },
-  ...HP_LIFESTYLE.map((q) => required(q.key)),
+  requiredText('hp.antiplateletOther', '請填寫其他抗血小板藥物名稱', ['hp.meds=Y', 'hp.medList=3', 'hp.antiplatelet=3']),
+  requiredText('hp.anticoagOther', '請填寫其他抗凝血劑名稱', ['hp.meds=Y', 'hp.medList=4', 'hp.anticoag=2']),
+  ...HP_LIFESTYLE.flatMap((q) => [
+    required(q.key),
+    ...(q.other ? [requiredText(`${q.key}Other`, `請說明${q.other}`, `${q.key}=3`)] : []),
+  ]),
   { id: 'hp.sigConsent', type: 'signature', keys: ['hp.sigConsent'], required: true },
 ];
 

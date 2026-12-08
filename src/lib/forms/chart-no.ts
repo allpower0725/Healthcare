@@ -1,4 +1,4 @@
-// 院所區選填的病歷號：列印時帶入紙本每頁右上角的「病歷號」欄（勞工健檢不加此欄）。
+// 院所區選填的病歷號：列印時帶入紙本右上角的「病歷號」欄（勞工健檢只印在檢查紀錄頁，資料上傳同意書頁不加）。
 // 子宮頸抹片沿用原表單第 16 項的 pap.chartNo，不另設欄位。
 import type { FormId } from './catalog';
 import type { FieldSpec } from './engine';
@@ -6,7 +6,7 @@ import type { FieldSpec } from './engine';
 export const CHART_NO_MAX_LENGTH = 20;
 
 /** 列印右上角有病歷號欄的表單 */
-export const CHART_NO_FORMS = ['hpv', 'pap', 'oral', 'hp', 'fit', 'adult'] as const satisfies readonly FormId[];
+export const CHART_NO_FORMS = ['labor', 'hpv', 'pap', 'oral', 'hp', 'fit', 'adult'] as const satisfies readonly FormId[];
 
 export type ChartNoFormId = (typeof CHART_NO_FORMS)[number];
 

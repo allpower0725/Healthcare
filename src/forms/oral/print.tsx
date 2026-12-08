@@ -144,7 +144,7 @@ export function OralPrint({ data }: { data: PrintData }) {
             <p className="ps-ind2">
               <Fill k="profile.addrSec" w="7mm" />段<Fill k="profile.addrLane" w="8mm" />巷
               <Fill k="profile.addrAlley" w="8mm" />弄<Fill k="profile.addrNo" w="10mm" />號
-              <Fill k="profile.addrFloor" w="7mm" />樓
+              <Fill k="profile.addrFloor" w="7mm" />樓之<Fill k="profile.addrFloorSub" w="6mm" />
             </p>
             <p>
               教育：

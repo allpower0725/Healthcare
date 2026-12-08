@@ -24,7 +24,8 @@ describe('勞工健康檢查欄位', () => {
     expect(errors()).toEqual({});
     expect(errors({ 'labor.company': '' })).toEqual({});
     expect(errors({ 'labor.uploadConsent': 'Y' })).toHaveProperty('labor.uploadSignature');
-    expect(Object.keys(sanitize(laborDef, 'staff', {}))).toEqual([]);
+    // 院所確認只有選填的病歷號
+    expect(Object.keys(sanitize(laborDef, 'staff', {}))).toEqual(['labor.chartNo']);
   });
   it('email 選填，有填須為正確格式且與基本資料一起保留', () => {
     expect(errors({ 'profile.email': '' })).toEqual({});

@@ -73,6 +73,7 @@
 | `profile.addrAlley` | 現住址－弄 |  |
 | `profile.addrNo` | 現住址－門牌號 |  |
 | `profile.addrFloor` | 現住址－樓 |  |
+| `profile.addrFloorSub` | 現住址－樓之 |  |
 | `profile.regSame` | 戶籍地與現住址相同 | `1` → 勾選 |
 | `profile.regCounty` | 戶籍地－縣市 |  |
 | `profile.regTown` | 戶籍地－鄉鎮市區 |  |
@@ -105,7 +106,7 @@
 | `hpv.collectorRole` | 檢體取樣醫事人員身分別 | `1` → 婦產科醫師；`2` → 家醫科醫師；`3` → 助產人員；`4` → 衛生所護理人員；`5` → 衛生所醫師（非屬①②） |
 | `hpv.withPap` | 本次是否同時進行抹片檢查 | `1` → 否；`2` → 是 |
 | `hpv.purpose` | 做 HPV 檢查目的 | `1` → 篩檢；`2` → 追蹤；`3` → 其他 |
-| `hpv.lab` | 檢驗實驗室機構代碼 |  |
+| `hpv.lab` | 檢驗實驗室名稱及代碼 |  |
 | `hpv.specimenNo` | 檢體編號 |  |
 | `hpv.recvY` | 檢體收到日期（民國年） |  |
 | `hpv.recvM` | 檢體收到日期（月） |  |
@@ -154,6 +155,7 @@
 | `profile.addrAlley` | 現住址－弄 |  |
 | `profile.addrNo` | 現住址－門牌號 |  |
 | `profile.addrFloor` | 現住址－樓 |  |
+| `profile.addrFloorSub` | 現住址－樓之 |  |
 | `profile.regSame` | 戶籍地與現住址相同 | `1` → 勾選 |
 | `profile.regCounty` | 戶籍地－縣市 |  |
 | `profile.regTown` | 戶籍地－鄉鎮市區 |  |
@@ -240,6 +242,7 @@
 | `profile.addrAlley` | 現住址－弄 |  |
 | `profile.addrNo` | 現住址－門牌號 |  |
 | `profile.addrFloor` | 現住址－樓 |  |
+| `profile.addrFloorSub` | 現住址－樓之 |  |
 | `profile.sex` | 性別 | `M` → 男；`F` → 女 |
 | `profile.aboriginal` | 是否為原住民 | `Y` → 是；`N` → 否 |
 | `profile.mobile` | 手機號碼 |  |
@@ -311,6 +314,7 @@
 | `profile.addrAlley` | 現住址－弄 |  |
 | `profile.addrNo` | 現住址－門牌號 |  |
 | `profile.addrFloor` | 現住址－樓 |  |
+| `profile.addrFloorSub` | 現住址－樓之 |  |
 | `profile.sex` | 性別 | `M` → 男；`F` → 女 |
 | `profile.aboriginal` | 是否為原住民 | `Y` → 是；`N` → 否 |
 | `profile.tribe` | 原住民族別 |  |
@@ -410,6 +414,7 @@
 | `profile.addrAlley` | 現住址－弄 |  |
 | `profile.addrNo` | 現住址－門牌號 |  |
 | `profile.addrFloor` | 現住址－樓 |  |
+| `profile.addrFloorSub` | 現住址－樓之 |  |
 | `profile.sex` | 性別 | `M` → 男；`F` → 女 |
 | `profile.mobile` | 手機號碼 |  |
 | `fit.smoke` | 吸菸史 | `0` → 無；`1` → 有（含已戒菸） |
@@ -472,8 +477,17 @@
 | `fit.t2FatherAge1` | 其他癌症家族史－父親第 1 位罹癌年紀（歲） |  |
 | `fit.t2MotherType` | 其他癌症家族史－母親癌別 |  |
 | `fit.t2MotherAge1` | 其他癌症家族史－母親第 1 位罹癌年紀（歲） |  |
-| `fit.t2ChildType` | 其他癌症家族史－子女癌別 |  |
 | `fit.t2ChildN` | 其他癌症家族史－子女罹癌人數 |  |
+| `fit.t2ChildType1` | 其他癌症家族史－子女第 1 位癌別 |  |
+| `fit.t2ChildType2` | 其他癌症家族史－子女第 2 位癌別 |  |
+| `fit.t2ChildType3` | 其他癌症家族史－子女第 3 位癌別 |  |
+| `fit.t2ChildType4` | 其他癌症家族史－子女第 4 位癌別 |  |
+| `fit.t2ChildType5` | 其他癌症家族史－子女第 5 位癌別 |  |
+| `fit.t2ChildType6` | 其他癌症家族史－子女第 6 位癌別 |  |
+| `fit.t2ChildType7` | 其他癌症家族史－子女第 7 位癌別 |  |
+| `fit.t2ChildType8` | 其他癌症家族史－子女第 8 位癌別 |  |
+| `fit.t2ChildType9` | 其他癌症家族史－子女第 9 位癌別 |  |
+| `fit.t2ChildType10` | 其他癌症家族史－子女第 10 位癌別 |  |
 | `fit.t2ChildAge1` | 其他癌症家族史－子女第 1 位罹癌年紀（歲） |  |
 | `fit.t2ChildAge2` | 其他癌症家族史－子女第 2 位罹癌年紀（歲） |  |
 | `fit.t2ChildAge3` | 其他癌症家族史－子女第 3 位罹癌年紀（歲） |  |
@@ -484,8 +498,17 @@
 | `fit.t2ChildAge8` | 其他癌症家族史－子女第 8 位罹癌年紀（歲） |  |
 | `fit.t2ChildAge9` | 其他癌症家族史－子女第 9 位罹癌年紀（歲） |  |
 | `fit.t2ChildAge10` | 其他癌症家族史－子女第 10 位罹癌年紀（歲） |  |
-| `fit.t2SibType` | 其他癌症家族史－兄弟／姊妹癌別 |  |
 | `fit.t2SibN` | 其他癌症家族史－兄弟／姊妹罹癌人數 |  |
+| `fit.t2SibType1` | 其他癌症家族史－兄弟／姊妹第 1 位癌別 |  |
+| `fit.t2SibType2` | 其他癌症家族史－兄弟／姊妹第 2 位癌別 |  |
+| `fit.t2SibType3` | 其他癌症家族史－兄弟／姊妹第 3 位癌別 |  |
+| `fit.t2SibType4` | 其他癌症家族史－兄弟／姊妹第 4 位癌別 |  |
+| `fit.t2SibType5` | 其他癌症家族史－兄弟／姊妹第 5 位癌別 |  |
+| `fit.t2SibType6` | 其他癌症家族史－兄弟／姊妹第 6 位癌別 |  |
+| `fit.t2SibType7` | 其他癌症家族史－兄弟／姊妹第 7 位癌別 |  |
+| `fit.t2SibType8` | 其他癌症家族史－兄弟／姊妹第 8 位癌別 |  |
+| `fit.t2SibType9` | 其他癌症家族史－兄弟／姊妹第 9 位癌別 |  |
+| `fit.t2SibType10` | 其他癌症家族史－兄弟／姊妹第 10 位癌別 |  |
 | `fit.t2SibAge1` | 其他癌症家族史－兄弟／姊妹第 1 位罹癌年紀（歲） |  |
 | `fit.t2SibAge2` | 其他癌症家族史－兄弟／姊妹第 2 位罹癌年紀（歲） |  |
 | `fit.t2SibAge3` | 其他癌症家族史－兄弟／姊妹第 3 位罹癌年紀（歲） |  |
@@ -496,8 +519,17 @@
 | `fit.t2SibAge8` | 其他癌症家族史－兄弟／姊妹第 8 位罹癌年紀（歲） |  |
 | `fit.t2SibAge9` | 其他癌症家族史－兄弟／姊妹第 9 位罹癌年紀（歲） |  |
 | `fit.t2SibAge10` | 其他癌症家族史－兄弟／姊妹第 10 位罹癌年紀（歲） |  |
-| `fit.t2PatType` | 其他癌症家族史－其他父系親屬癌別 |  |
 | `fit.t2PatN` | 其他癌症家族史－其他父系親屬罹癌人數 |  |
+| `fit.t2PatType1` | 其他癌症家族史－其他父系親屬第 1 位癌別 |  |
+| `fit.t2PatType2` | 其他癌症家族史－其他父系親屬第 2 位癌別 |  |
+| `fit.t2PatType3` | 其他癌症家族史－其他父系親屬第 3 位癌別 |  |
+| `fit.t2PatType4` | 其他癌症家族史－其他父系親屬第 4 位癌別 |  |
+| `fit.t2PatType5` | 其他癌症家族史－其他父系親屬第 5 位癌別 |  |
+| `fit.t2PatType6` | 其他癌症家族史－其他父系親屬第 6 位癌別 |  |
+| `fit.t2PatType7` | 其他癌症家族史－其他父系親屬第 7 位癌別 |  |
+| `fit.t2PatType8` | 其他癌症家族史－其他父系親屬第 8 位癌別 |  |
+| `fit.t2PatType9` | 其他癌症家族史－其他父系親屬第 9 位癌別 |  |
+| `fit.t2PatType10` | 其他癌症家族史－其他父系親屬第 10 位癌別 |  |
 | `fit.t2PatAge1` | 其他癌症家族史－其他父系親屬第 1 位罹癌年紀（歲） |  |
 | `fit.t2PatAge2` | 其他癌症家族史－其他父系親屬第 2 位罹癌年紀（歲） |  |
 | `fit.t2PatAge3` | 其他癌症家族史－其他父系親屬第 3 位罹癌年紀（歲） |  |
@@ -508,8 +540,17 @@
 | `fit.t2PatAge8` | 其他癌症家族史－其他父系親屬第 8 位罹癌年紀（歲） |  |
 | `fit.t2PatAge9` | 其他癌症家族史－其他父系親屬第 9 位罹癌年紀（歲） |  |
 | `fit.t2PatAge10` | 其他癌症家族史－其他父系親屬第 10 位罹癌年紀（歲） |  |
-| `fit.t2MatType` | 其他癌症家族史－其他母系親屬癌別 |  |
 | `fit.t2MatN` | 其他癌症家族史－其他母系親屬罹癌人數 |  |
+| `fit.t2MatType1` | 其他癌症家族史－其他母系親屬第 1 位癌別 |  |
+| `fit.t2MatType2` | 其他癌症家族史－其他母系親屬第 2 位癌別 |  |
+| `fit.t2MatType3` | 其他癌症家族史－其他母系親屬第 3 位癌別 |  |
+| `fit.t2MatType4` | 其他癌症家族史－其他母系親屬第 4 位癌別 |  |
+| `fit.t2MatType5` | 其他癌症家族史－其他母系親屬第 5 位癌別 |  |
+| `fit.t2MatType6` | 其他癌症家族史－其他母系親屬第 6 位癌別 |  |
+| `fit.t2MatType7` | 其他癌症家族史－其他母系親屬第 7 位癌別 |  |
+| `fit.t2MatType8` | 其他癌症家族史－其他母系親屬第 8 位癌別 |  |
+| `fit.t2MatType9` | 其他癌症家族史－其他母系親屬第 9 位癌別 |  |
+| `fit.t2MatType10` | 其他癌症家族史－其他母系親屬第 10 位癌別 |  |
 | `fit.t2MatAge1` | 其他癌症家族史－其他母系親屬第 1 位罹癌年紀（歲） |  |
 | `fit.t2MatAge2` | 其他癌症家族史－其他母系親屬第 2 位罹癌年紀（歲） |  |
 | `fit.t2MatAge3` | 其他癌症家族史－其他母系親屬第 3 位罹癌年紀（歲） |  |
@@ -606,6 +647,7 @@
 | `profile.addrAlley` | 現住址－弄 |  |
 | `profile.addrNo` | 現住址－門牌號 |  |
 | `profile.addrFloor` | 現住址－樓 |  |
+| `profile.addrFloorSub` | 現住址－樓之 |  |
 | `profile.sex` | 性別 | `M` → 男；`F` → 女 |
 | `profile.aboriginal` | 是否為原住民 | `Y` → 是；`N` → 否 |
 | `profile.regSame` | 戶籍地與現住址相同 | `1` → 勾選 |
@@ -622,8 +664,6 @@
 | `adult.betel` | 最近半年來，您嚼檳榔的情形是？ | `1` → 不嚼檳榔；`2` → 偶爾會嚼或應酬才嚼；`3` → 經常嚼或習慣在嚼 |
 | `adult.exercise` | 最近二週，您是否有運動（每週達 150 分鐘以上）？ | `1` → 沒有；`2` → 有，但未達每週 150 分鐘（2.5 小時）；`3` → 有，且每週達 150 分鐘以上（2.5 小時） |
 | `adult.cough` | 您是否出現咳嗽超過二週的情形？ | `1` → 沒有；`2` → 有 |
-| `adult.depMood` | 過去兩週，你是否感覺情緒低落、沮喪或沒有希望？ | `N` → 否；`Y` → 是 |
-| `adult.depInterest` | 過去兩週，你是否感覺做事情失去興趣或樂趣？ | `N` → 否；`Y` → 是 |
 
 #### staff_data
 
@@ -810,6 +850,8 @@
 
 #### staff_data
 
-無院所填寫欄位。
+| key | 中文名稱 | 選項代碼 → 名稱 |
+|---|---|---|
+| `labor.chartNo` | 病歷號 |  |
 
 維護方式見 [開發規範](../../AGENTS.md#共用資料契約與欄位對照)；相同內容另提供 [JSON 字典](heal-submissions.json)。

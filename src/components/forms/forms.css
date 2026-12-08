@@ -418,16 +418,17 @@ html[data-font-size="xl"] .ppf .intro__art { width: clamp(88px, 24vw, 168px); }
 .ppf .addr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .65rem .5rem; }
 .ppf .addr__item { grid-column: span 3; display: block; min-width: 0; }
 .ppf .addr__item--sm { grid-column: span 2; }
-.ppf .addr__item--md { grid-column: span 3; }
+.ppf .addr__item--md { grid-column: span 2; }
 .ppf .addr__item--village { grid-column: span 4; }
 .ppf .addr__item--lin { grid-column: span 2; align-self: end; }
 .ppf .addr__item--road { grid-column: span 6; }
 .ppf .addr__cap { display: block; margin-bottom: .25rem; color: var(--muted); font-size: .8rem; font-weight: 600; }
 @media (min-width: 640px) {
-  .ppf .addr { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  .ppf .addr__item { grid-column: span 5; }
+  /* 段、巷、弄、號、樓、之 六格一列 */
+  .ppf .addr { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .ppf .addr__item { grid-column: span 6; }
   .ppf .addr__item--sm, .ppf .addr__item--md, .ppf .addr__item--lin { grid-column: span 2; }
-  .ppf .addr__item--village { grid-column: span 3; }
+  .ppf .addr__item--village { grid-column: span 4; }
 }
 .ppf .affix { display: flex; align-items: center; gap: .35rem; }
 .ppf .affix .input { flex: 1; min-width: 0; text-align: center; padding-left: .3rem; padding-right: .3rem; }
@@ -743,6 +744,17 @@ html[data-font-size="xl"] .ppf .intro__art { width: clamp(88px, 24vw, 168px); }
 .ppf .ages > .field__hint, .ppf .ages > .field__error { margin-top: 0; }
 .ppf .ages__inputs { display: flex; flex-wrap: wrap; gap: .4rem; }
 .ppf .ages .input { width: 3.6em; text-align: center; padding-left: .2rem; padding-right: .2rem; }
+/* 其他癌症家族史：每一位的癌別與罹癌年紀並排成列 */
+.ppf .persons { display: grid; grid-template-columns: minmax(0, max-content) max-content; justify-content: start; gap: 0 1.25rem; flex-basis: 100%; align-items: start; }
+.ppf .persons > .field { min-width: 0; margin-top: 0; }
+.ppf .persons .field__label { white-space: nowrap; }
+/* 錯誤訊息不撐寬欄位，避免手機上把癌別欄擠窄 */
+.ppf .persons .field__error { contain: inline-size; }
+.ppf .persons__inputs { display: flex; flex-direction: column; gap: .4rem; }
+.ppf .persons__types .affix__text { min-width: 3.4em; }
+.ppf .persons__types .affix .input { flex: 0 1 9em; width: 9em; min-width: 0; text-align: left; padding-left: .5rem; padding-right: .5rem; }
+.ppf .persons__legacy, .ppf .persons__hint { flex-basis: 100%; margin: 0; }
+.ppf .persons__legacy { color: var(--muted); }
 
 /* ---------- 頁尾、提示 ---------- */
 

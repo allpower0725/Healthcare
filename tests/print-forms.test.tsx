@@ -35,28 +35,44 @@ describe('列印表單共用版面', () => {
     expect(values).not.toMatch(/font-weight|<b>|<strong>/);
   });
 
-  it('六張表單每頁右上角都有病歷號填寫欄；勞工健檢各頁都不加', () => {
+  it('六張表單每頁右上角都有病歷號填寫欄；勞工健檢只有檢查紀錄頁有，資料上傳同意書頁不加', () => {
     for (const formId of FORM_IDS) {
       const Print = getFormPrint(formId)!;
       const data = formId === 'labor' ? { ...laborPublicSample(), 'labor.uploadConsent': 'Y' } : formId === 'fit' ? fitPublicSample() : {};
       const all = pages(renderToStaticMarkup(<Print data={data} />));
       expect(all.length, formId).toBeGreaterThanOrEqual(formId === 'labor' ? 2 : 1); // 勞工健檢含資料上傳同意書頁
-      for (const page of all) {
-        const expected = formId === 'labor' ? 0 : 1;
+      all.forEach((page, index) => {
+        const expected = formId === 'labor' && index > 0 ? 0 : 1;
         expect(page.match(/<p class="ps-mrn">病歷號：<span class="ps-mrn__line"><\/span><\/p>/g) ?? [], formId).toHaveLength(expected);
-      }
+      });
     }
   });
 
-  it('院所區填寫的病歷號帶入每頁右上角，保留前導零', () => {
+  it('右上角病歷號較原位置下移 3px，避免列印時上緣被裁切', () => {
+    const css = readFileSync('src/components/forms/print.css', 'utf8');
+    expect(css).toMatch(/\.ps \.ps-mrn \{[^}]*top: calc\(3\.6mm \+ 3px\);/);
+  });
+
+  it('院所區填寫的病歷號帶入每頁右上角（勞工健檢為檢查紀錄頁），保留前導零', () => {
     for (const formId of CHART_NO_FORMS) {
       const Print = getFormPrint(formId)!;
-      const base = formId === 'fit' ? fitPublicSample() : {};
+      const base = formId === 'fit' ? fitPublicSample() : formId === 'labor' ? { ...laborPublicSample(), 'labor.uploadConsent': 'Y' } : {};
       const all = pages(renderToStaticMarkup(<Print data={{ ...base, [chartNoKey(formId)]: '0012345' }} />));
       expect(all.length, formId).toBeGreaterThan(0);
-      for (const page of all) {
+      const withChartNo = formId === 'labor' ? all.slice(0, 1) : all;
+      for (const page of withChartNo) {
         expect(page, formId).toContain('<p class="ps-mrn">病歷號：<span class="ps-mrn__line">0012345</span></p>');
       }
+      if (formId === 'labor') expect(all.slice(1).join(''), formId).not.toContain('ps-mrn');
+    }
+  });
+
+  it('現住址在「樓」後面印出「之」與樓之幾', () => {
+    for (const formId of ['hpv', 'pap', 'oral', 'hp', 'fit', 'adult'] as const) {
+      const Print = getFormPrint(formId)!;
+      const base = formId === 'fit' ? fitPublicSample() : formId === 'adult' ? adultPublicSample() : {};
+      const html = renderToStaticMarkup(<Print data={{ ...base, 'profile.addrFloor': '5', 'profile.addrFloorSub': '3' }} />);
+      expect(html, formId).toMatch(/<span class="ps-fill"[^>]*>5<\/span>樓之<span class="ps-fill"[^>]*>3<\/span>/);
     }
   });
 
@@ -68,7 +84,7 @@ describe('列印表單共用版面', () => {
     expect(wordmark).toContain('aria-hidden="true"');
     expect(wordmark).toContain('transform="rotate(-45 298 421)"');
     expect(wordmark).toContain('font-weight="700"');
-    expect(record).not.toContain('ps-mrn');
+    expect(record.match(/class="ps-mrn"/g)).toHaveLength(1);
     expect(wordmark.match(/>烏日澄清醫院<\/text>/g)!.length).toBeGreaterThan(20);
   });
 
@@ -79,18 +95,11 @@ describe('列印表單共用版面', () => {
     expect(readFileSync('src/components/forms/print.css', 'utf8')).toContain('.pf-edu { font-size: calc(10pt + 2px); }');
   });
 
-  it('成人預防保健紙本在健康行為後列出憂鬱檢測，並以欄位對齊身體檢查勾選框', () => {
-    const html = renderToStaticMarkup(<AdultPrint data={adultPublicSample()} />);
-    const behavior = html.indexOf('<th>健康行為</th>');
-    const depression = html.indexOf('<th>憂鬱檢測</th>');
-    expect(behavior).toBeGreaterThan(0);
-    expect(depression).toBeGreaterThan(behavior);
-    expect(depression).toBeLessThan(html.indexOf('<th>身體檢查</th>'));
-    const row = html.slice(depression, html.indexOf('</tr>', depression));
-    expect(row).toContain('一、過去兩週，你是否感覺情緒低落、沮喪或沒有希望？');
-    expect(row).toContain('二、過去兩週，你是否感覺做事情失去興趣或樂趣？');
-    // 範例：第一題答否、第二題答是
-    expect(row.match(/<span class="ps-cb on"><\/span>(否|是)/g)).toEqual(['<span class="ps-cb on"></span>否', '<span class="ps-cb on"></span>是']);
+  it('成人預防保健紙本不列憂鬱檢測（舊資料也不印），並以欄位對齊身體檢查勾選框', () => {
+    const html = renderToStaticMarkup(<AdultPrint data={{ ...adultPublicSample(), 'adult.depMood': 'N', 'adult.depInterest': 'Y' }} />);
+    expect(html.indexOf('<th>健康行為</th>')).toBeGreaterThan(0);
+    expect(html).not.toContain('憂鬱檢測');
+    expect(html).not.toContain('過去兩週');
     const exam = html.slice(html.indexOf('<div class="pa-exam">'));
     for (const name of ['淋巴腺腫大', '甲狀腺腫大', '胸部', '心臟聽診', '呼吸聽診', '腹部', '四肢', '其他異常']) {
       expect(exam).toContain(`<span class="pa-exam__name">${name}</span>`);

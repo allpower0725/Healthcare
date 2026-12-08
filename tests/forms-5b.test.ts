@@ -58,7 +58,7 @@ describe('子宮頸抹片', () => {
       'pap.purpose': '',
       'pap.specimenType': '1',
       'pap.readMethod': '1',
-      'pap.readOrgName': '聯合病理中',
+      'pap.readOrgName': '聯合病理中心',
       'pap.readOrgCode': '4202020017',
       'pap.collectOrgName': '烏日澄清醫院',
       'pap.collectOrgCode': '1536151042',

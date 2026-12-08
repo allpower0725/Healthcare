@@ -9,5 +9,5 @@ export const HOSPITAL_ADDRESS = '臺中市烏日區前竹里光明路419號';
 export const LAB_NAME = '聯合醫事檢驗所';
 export const LAB_CODE = 'JY03290030';
 /** 合作的抹片判讀機構（子宮頸抹片；名稱依院方提供） */
-export const PATHOLOGY_NAME = '聯合病理中';
+export const PATHOLOGY_NAME = '聯合病理中心';
 export const PATHOLOGY_CODE = '4202020017';

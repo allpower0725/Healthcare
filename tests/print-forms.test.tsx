@@ -88,6 +88,24 @@ describe('列印表單共用版面', () => {
     expect(wordmark.match(/>烏日澄清醫院<\/text>/g)!.length).toBeGreaterThan(20);
   });
 
+  it('勞工健檢紀錄頁底稿與套印值等比放大 1.12 倍、縮小邊界，仍為一張 A4', () => {
+    const [record] = pages(renderToStaticMarkup(<LaborPrint data={laborPublicSample()} />));
+    const sheet = record.match(/<div class="labor-print-sheet" style="([^"]*)">/);
+    expect(sheet).not.toBeNull();
+    const style = Object.fromEntries(sheet![1].split(';').filter(Boolean).map((rule) => rule.split(':').map((s) => parseFloat(s) || s.trim())));
+    expect(style.width).toBeCloseTo(112);
+    expect(style.height).toBeCloseTo(112);
+    const toPt = (percent: number, size: number) => percent / 100 * size;
+    // 內容範圍（底稿座標 x 34.9～510.3、y 48～751）放大後仍在紙張內並保留至少 7mm（約 19.8pt）邊界。
+    const left = toPt(style.left as number, 596), top = toPt(style.top as number, 842);
+    expect(left + 34.9 * 1.12).toBeGreaterThan(19.8);
+    expect(left + 510.3 * 1.12).toBeLessThan(596 - 19.8);
+    expect(top + 751 * 1.12).toBeLessThan(842 - 19.8);
+    expect(top + 48 * 1.12).toBeGreaterThan(26); // 主標題在右上角病歷號下方
+    expect(record.slice(record.indexOf('labor-print-sheet'))).toContain('class="labor-print-template"');
+    expect(record.match(/class="ps-page"/g)).toHaveLength(1);
+  });
+
   it('糞便潛血的衛教指引檢核表使用加大 2px 的字級', () => {
     const all = pages(renderToStaticMarkup(<FitPrint data={fitPublicSample()} />));
     expect(all.filter((page) => page.startsWith('<article class="ps-page pf-edu"'))).toHaveLength(1);

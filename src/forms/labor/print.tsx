@@ -15,6 +15,23 @@ const WORDMARKS = Array.from({ length: 9 }, (_, row) => row - 4).flatMap((row) =
   })),
 );
 
+/**
+ * 底稿與套印值整體等比放大，讓所有字級一起變大、邊界縮小，仍維持一張 A4。
+ * 底稿座標中內容範圍約為 x 34.9～510.3（含主標題）、y 48～751；放大後水平置中，
+ * 主標題字頂落在右上角病歷號下方，底部保留約 7.6mm 避開印表機不可列印邊緣。
+ */
+const SHEET_SCALE = 1.12;
+const SHEET_CENTER_X = 272.6;
+const SHEET_TOP = 48;
+const PAGE_SHEET_TOP = 33;
+const SHEET_STYLE = {
+  left: `${(298 - SHEET_SCALE * SHEET_CENTER_X) / 596 * 100}%`,
+  top: `${(PAGE_SHEET_TOP - SHEET_SCALE * SHEET_TOP) / 842 * 100}%`,
+  width: `${SHEET_SCALE * 100}%`,
+  height: `${SHEET_SCALE * 100}%`,
+};
+const VALUE_FONT_SIZE = 11;
+
 /** 依 A4 向量底稿的重排座標套印；病歷號只印在紀錄頁右上角，資料上傳同意書頁不加。 */
 export function LaborPrint({ data }: { data: PrintData }) {
   return <div className="ps ps--labor">
@@ -25,24 +42,26 @@ export function LaborPrint({ data }: { data: PrintData }) {
         </g>
       </svg>
       <img className="labor-print-watermark" src="/brand/hospital-mark.svg" alt="" />
-      <img className="labor-print-template" src="/forms/labor-template.svg" alt={`${LABOR_PRINT_TITLE}表格`} />
       <MedicalRecordNo data={data} formId="labor" />
-      <svg className="labor-print-values" viewBox="0 0 596 842" xmlns="http://www.w3.org/2000/svg" aria-label="標題與填寫內容">
-        <g className="labor-print-heading" textAnchor="middle">
-          <text x="298" y="54" fontSize="23.5" textLength="317.5">{LABOR_PRINT_TITLE}</text>
-        </g>
-        {LABOR_PRINT_TEXT.map(({ key, x, y, width }) => {
-          const value = data[key];
-          if (typeof value !== 'string' || !value) return null;
-          const estimated = Array.from(value).reduce((n, c) => n + (/^[0-9 .\-/]$/.test(c) ? 5.7 : 10.5), 0);
-          return <text key={key} x={key === 'profile.name' ? x + 2 : x + width / 2} y={y - .6} textAnchor={key === 'profile.name' ? 'start' : 'middle'} fontSize="10.5"
-            textLength={estimated > width - 2 ? width - 2 : undefined} lengthAdjust="spacingAndGlyphs">{value}</text>;
-        })}
-        {LABOR_PRINT_CHECKS.map(({ key, value, x, y }) => {
-          const selected = Array.isArray(data[key]) ? data[key].includes(value) : data[key] === value;
-          return selected ? <path key={`${key}-${value}`} d={`M${x + .8},${y - 3.8}l1.8,2.3l4,-5.5`} fill="none" stroke="#000" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" /> : null;
-        })}
-      </svg>
+      <div className="labor-print-sheet" style={SHEET_STYLE}>
+        <img className="labor-print-template" src="/forms/labor-template.svg" alt={`${LABOR_PRINT_TITLE}表格`} />
+        <svg className="labor-print-values" viewBox="0 0 596 842" xmlns="http://www.w3.org/2000/svg" aria-label="標題與填寫內容">
+          <g className="labor-print-heading" textAnchor="middle">
+            <text x={SHEET_CENTER_X} y="70" fontSize="23.5" textLength="317.5">{LABOR_PRINT_TITLE}</text>
+          </g>
+          {LABOR_PRINT_TEXT.map(({ key, x, y, width }) => {
+            const value = data[key];
+            if (typeof value !== 'string' || !value) return null;
+            const estimated = Array.from(value).reduce((n, c) => n + (/^[0-9 .\-/]$/.test(c) ? .54 : 1) * VALUE_FONT_SIZE, 0);
+            return <text key={key} x={key === 'profile.name' ? x + 2 : x + width / 2} y={y - .6} textAnchor={key === 'profile.name' ? 'start' : 'middle'} fontSize={VALUE_FONT_SIZE}
+              textLength={estimated > width - 2 ? width - 2 : undefined} lengthAdjust="spacingAndGlyphs">{value}</text>;
+          })}
+          {LABOR_PRINT_CHECKS.map(({ key, value, x, y }) => {
+            const selected = Array.isArray(data[key]) ? data[key].includes(value) : data[key] === value;
+            return selected ? <path key={`${key}-${value}`} d={`M${x + .8},${y - 3.8}l1.8,2.3l4,-5.5`} fill="none" stroke="#000" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" /> : null;
+          })}
+        </svg>
+      </div>
     </section>
     <LaborUploadPrint data={data} />
   </div>;

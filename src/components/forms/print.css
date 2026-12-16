@@ -42,6 +42,8 @@
 
 /* 勞工健康檢查：原稿向量底圖與填寫內容使用同一座標系。 */
 .ps--labor .ps-page { height: 297mm; padding: 0; overflow: hidden; }
+/* 紀錄頁的底稿與套印值包在同一層，依 print.tsx 的比例等比放大（字級一起變大、紙張邊界縮小）。 */
+.labor-print-sheet { position: absolute; }
 .labor-print-template, .labor-print-values, .labor-print-wordmark { position: absolute; inset: 0; width: 100%; height: 100%; }
 .labor-print-values { fill: #000; }
 .labor-print-watermark { position: absolute; top: 50%; left: 50%; width: 140mm; height: auto; transform: translate(-50%, -50%); opacity: .3; }

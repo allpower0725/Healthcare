@@ -45,7 +45,7 @@ export function OralPrint({ data }: { data: PrintData }) {
       <article className="ps-page">
         <MedicalRecordNo data={data} formId="oral" />
         <h1 className="ps-title">
-          衛生福利部口腔黏膜檢查服務檢查紀錄結果表單 <span className="po-rev">（113年11月修訂）</span>
+          衛生福利部口腔黏膜檢查服務檢查紀錄結果表單 <span className="po-rev">（115年11月修訂）</span>
         </h1>
         <p className="po-copy">
           <span>第一聯：存檢查醫療機構</span>

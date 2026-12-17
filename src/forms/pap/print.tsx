@@ -47,7 +47,7 @@ export function PapPrint({ data }: { data: PrintData }) {
               <Opt k="pap.pay" v="4">④其他</Opt> <Opt k="pap.pay" v="6">⑥自費健康檢查</Opt>
             </p>
             <p>
-              <span className="ps-req">＊</span>難判重做? {yn('pap.redo', false)}
+              <span className="ps-req">＊</span>難判重做? {yn('pap.redo')}
             </p>
             <p className="ps-ind">
               時程代碼：<Cells k="pap.schedule" n={2} line />

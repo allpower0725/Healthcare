@@ -301,7 +301,6 @@ export const papDef: FormDef = {
       'pap.nationality': isTaiwanCitizenId(idNo) ? '1' : '2',
       'pap.van': '1',
       'pap.pay': '1',
-      'pap.redo': '2',
       // 採檢醫療機構的抹片資料選項（雙子宮頸、做抹片目的等）不預選，由採檢人員逐項勾選
       'pap.collectOrgName': HOSPITAL_NAME,
       'pap.collectOrgCode': HOSPITAL_CODE,

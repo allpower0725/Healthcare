@@ -262,13 +262,15 @@ export function Choices({
 }) {
   const { set, readOnly } = useFormContext();
   const value = useText(name);
+  // 離開的頁面會隱藏保留在同一份文件；群組名稱若相同，瀏覽器會讓兩頁的單選鈕互相取消選取
+  const group = `${name}-${useId()}`;
   return (
     <div className={`choices${className ? ` ${className}` : ''}`}>
       {options.map(([v, label]) => (
         <label className="choice" key={v}>
           <input
             type="radio"
-            name={name}
+            name={group}
             value={v}
             checked={value === v}
             disabled={readOnly}

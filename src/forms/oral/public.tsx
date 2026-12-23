@@ -2,7 +2,6 @@
 
 import { Choices, Field } from '@/components/forms/fields';
 import { MobileField, ProfileSection, StepCard } from '@/components/forms/sections';
-import { SignatureField } from '@/components/forms/signature';
 import { ORAL_OPTIONS as O } from '@/lib/forms/defs/oral';
 import { ABORIGINAL, type Option, SEX } from '@/lib/forms/profile';
 
@@ -16,7 +15,7 @@ function HabitChoices({ name, options }: { name: string; options: readonly Optio
   );
 }
 
-/** 口腔黏膜檢查民眾填寫區：基本資料 → 其他個人資料 → 菸檳習慣與口腔症狀 → 同意與簽名 */
+/** 口腔黏膜檢查民眾填寫區：基本資料 → 其他個人資料 → 菸檳習慣與口腔症狀 */
 export function OralPublic({ prefilled }: { prefilled: boolean }) {
   return (
     <>
@@ -72,13 +71,6 @@ export function OralPublic({ prefilled }: { prefilled: boolean }) {
         >
           <p className="field__hint q__hint">如異常顏色斑塊、口腔黏膜疼痛、難癒合之潰瘍及腫塊症狀</p>
           <Choices name="oral.symptom" options={O.noYes} />
-        </Field>
-      </StepCard>
-
-      <StepCard no={4} title="同意與簽名" desc="請確認以上資料無誤後簽名。">
-        <p className="statement">本人同意接受口腔黏膜檢查，相關資料將作為衛生單位政策評估或個案追蹤健康管理使用。</p>
-        <Field rule="oral.sigConsent" label="確認以上資料及菸檳習慣資料正確無誤。" validateOnBlur={false}>
-          <SignatureField name="oral.sigConsent" signer="受檢者本人" />
         </Field>
       </StepCard>
     </>

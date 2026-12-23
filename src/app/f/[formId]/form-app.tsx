@@ -107,11 +107,6 @@ export function FormApp({
     preloadCaptchaScript(captcha);
   }, [captcha]);
 
-  const imageKeys = useMemo(
-    () => Object.keys(def.fields).filter((k) => def.fields[k].part === 'public' && def.fields[k].kind === 'image'),
-    [def],
-  );
-
   const showFeedback = useCallback((message: string, tone: ResultMessage['tone'] = 'error', onClose?: () => void) => {
     showResult({ title: tone === 'success' ? '操作完成' : tone === 'warning' ? '請確認填寫內容' : '操作未完成',
       message, tone, onClose, confirmLabel: onClose ? '前往修正' : '確定' });
@@ -165,11 +160,6 @@ export function FormApp({
     setSent(next);
   };
 
-  const withoutImages = useCallback(
-    (values: FormValues) => ({ ...values, ...Object.fromEntries(imageKeys.map((k) => [k, ''])) }),
-    [imageKeys],
-  );
-
   /* ---------- 身分證關卡 ---------- */
 
   const enter = useCallback(
@@ -199,7 +189,7 @@ export function FormApp({
         if (remote.status === 'returned') {
           // 退回修改中：以裝置上正在修改的內容為主
           const editing = Object.keys(own?.values ?? {}).length > 0;
-          const draft = { ...withoutImages(remote.publicData), ...(editing ? own?.values : {}), 'profile.idNo': who, 'profile.idType': confirmedType };
+          const draft = { ...remote.publicData, ...(editing ? own?.values : {}), 'profile.idNo': who, 'profile.idType': confirmedType };
           replace(prepareDraft?.(draft) ?? draft);
           setPhase('filling');
         } else {
@@ -228,7 +218,7 @@ export function FormApp({
       persist(latest.current);
       setPhase('filling');
     },
-    [acceptingNew, formId, latest, replace, withoutImages, runRequest, persist, prepareDraft],
+    [acceptingNew, formId, latest, replace, runRequest, persist, prepareDraft],
   );
 
   // 同一分頁重新整理：憑證有效就直接續填
@@ -361,13 +351,13 @@ export function FormApp({
         saveTimer.current = null;
         // 裝置上只記下送出紀錄與基本資料；表單內容以伺服器為準
         const editingAgain = result.status === 'returned';
-        const draft = editingAgain ? withoutImages(values) : {};
+        const draft = editingAgain ? values : {};
         if (editingAgain) replace(draft);
         await localStore.save(owner!, formId, { values: draft, submissionId: result.id }, profile);
         requestIdRef.current = null;
         setShowPublic(false);
         setPhase(editingAgain ? 'filling' : 'done');
-        showFeedback(editingAgain ? `表單已再次退回修改，請確認內容${imageKeys.length > 0 ? '並重新簽名' : ''}後送出。` : '已送出，謝謝您的填寫', editingAgain ? 'warning' : 'success');
+        showFeedback(editingAgain ? '表單已再次退回修改，請確認內容後送出。' : '已送出，謝謝您的填寫', editingAgain ? 'warning' : 'success');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (result.reason === 'verification_failed' || result.reason === 'verification_unavailable') {
         showFeedback(verificationMessage(result.reason, result.reference, result.diagnosticRecorded));
@@ -396,8 +386,7 @@ export function FormApp({
 
   async function unlock() {
     if (!sent || submitting.current) return;
-    const question = imageKeys.length > 0 ? '退回修改後，需要重新簽名才能再次送出。確定要修改嗎？' : '確定要退回修改嗎？';
-    if (!window.confirm(question)) return;
+    if (!window.confirm('確定要退回修改嗎？')) return;
     submitting.current = true;
     statusGeneration.current += 1;
     setBusy(true);
@@ -406,15 +395,14 @@ export function FormApp({
         return withCaptchaRequest(captcha, PUBLIC_CAPTCHA_ACTIONS.return, captchaToken => returnForm(sent.id, captchaToken));
       });
       if (result.ok) {
-        const unsigned = withoutImages(latest.current);
-        const values = prepareDraft?.(unsigned) ?? unsigned;
+        const values = prepareDraft?.(latest.current) ?? latest.current;
         replace(values);
         setSentState({ ...sent, status: 'returned' });
         persist(values);
         setShowPublic(false);
         setPhase('filling');
         scrollToId('gate', 'start');
-        showFeedback('表單已退回修改，請完成內容與適用的簽名後再次送出。', 'success');
+        showFeedback('表單已退回修改，請完成內容後再次送出。', 'success');
       } else if (result.reason === 'verification_failed' || result.reason === 'verification_unavailable') {
         showFeedback(verificationMessage(result.reason, result.reference, result.diagnosticRecorded));
       } else if (result.reason === 'locked') {
@@ -604,7 +592,7 @@ export function FormApp({
           <>
             {sent?.status === 'returned' && (
               <p className="notice notice--warn">
-                退回修改中：修改完成後{imageKeys.length > 0 ? '請重新簽名，' : ''}再按「確認送出」。
+                退回修改中：修改完成後再按「確認送出」。
               </p>
             )}
             <fieldset className="public" disabled={busy}>

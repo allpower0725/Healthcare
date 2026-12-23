@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import { Checks, Choices, Field, Flag, RocYearInput, ShowIf, TextInput } from '@/components/forms/fields';
 import { MobileField, ProfileSection, StepCard } from '@/components/forms/sections';
-import { SignatureField } from '@/components/forms/signature';
 import { HP_FAMILY, HP_LIFESTYLE, HP_OPTIONS as O, PMH_DISEASE } from '@/lib/forms/defs/hp';
 import { SEX } from '@/lib/forms/profile';
 
@@ -73,7 +72,7 @@ function RelativeCount({ k, rel, unknownCount }: { k: string; rel: 'sibling' | '
   );
 }
 
-/** 胃幽門螺旋桿菌民眾填寫區：基本資料 → 其他個人資料 → 個人病史 → 家族病史 → 用藥史 → 生活型態 → 同意與簽名 */
+/** 胃幽門螺旋桿菌民眾填寫區：基本資料 → 其他個人資料 → 個人病史 → 家族病史 → 用藥史 → 生活型態 */
 export function HpPublic({ prefilled }: { prefilled: boolean }) {
   return (
     <>
@@ -193,15 +192,6 @@ export function HpPublic({ prefilled }: { prefilled: boolean }) {
             )}
           </Field>
         ))}
-      </StepCard>
-
-      <StepCard no={7} title="同意與簽名" desc="請確認以上資料無誤後簽名。">
-        <p className="statement">
-          本人同意接受以糞便抗原檢測胃幽門螺旋桿菌檢查，相關資料將作為衛生單位政策評估或個案追蹤健康管理使用。
-        </p>
-        <Field rule="hp.sigConsent" label="確認以上資料正確無誤。" validateOnBlur={false}>
-          <SignatureField name="hp.sigConsent" signer="受檢者本人" />
-        </Field>
       </StepCard>
     </>
   );

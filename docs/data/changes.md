@@ -1,5 +1,13 @@
 # 共用資料契約異動紀錄
 
+## 2026-12-23 民眾填寫畫面移除簽名
+
+- 民眾填寫的表單不再電子簽名，改於列印後在紙本簽名欄手寫。`public_data` 自本次起不再寫入八個 key：`hpv.sigConsent`、`pap.sigConsent`、`oral.sigConsent`、`hp.sigConsent`、`fit.sigConsent`、`fit.sigAnnex`、`labor.uploadSignature`、`labor.uploadRepresentativeSignature`。舊值為 PNG data URL，新值為「沒有此 key」；這些 key 不改作其他意義，並自精簡字典移除。
+- 既有資料不刪除、不 migration（上線前查詢有 133 筆案件含這些簽名）。歷史案件列印時照樣套印原簽名；後台「民眾填寫內容」不再顯示簽名圖，須由列印檢視。民眾退回修改後重新送出時，伺服器清理會移除舊簽名，紙本改為留白重簽。
+- 勞工資料上傳同意書的同意選擇、期間、法定代理人姓名與證件號、起算與簽署日期（`labor.uploadSigned*`，選同意當天自動帶入）不變；選同意時不再要求簽名。
+- 院所區（`staff_data`）的簽名不變，包含成人預防保健的服務對象同意簽名。
+- 相依應用程式須容許上述 key 缺少或為空，不可再以有無簽名圖判斷民眾是否已同意或已完成填寫；精簡字典已同步。
+
 ## 2026-12-08 現住址加「樓之」、糞便潛血其他癌症每位各填癌別、移除成人憂鬱檢測、勞工健檢病歷號
 
 - 所有使用共用基本資料地址的表單（`hpv`、`pap`、`oral`、`hp`、`fit`、`adult`）的 `public_data` 新增 `profile.addrFloorSub`（現住址－樓之，即「幾樓之幾」的「之」後號碼，文字，最多 4 字，選填）。紙本在「樓」後印「之＿＿」。舊案件缺少此 key 時視為未填；`profile.addrFloor` 的名稱與意義不變。

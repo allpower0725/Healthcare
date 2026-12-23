@@ -21,11 +21,9 @@ export const laborUploadFields: Record<string, FieldSpec> = {
   'labor.uploadUseMode': choice(LABOR_UPLOAD_USE, agreed),
   'labor.uploadUseYears': text(3, [agreed, 'labor.uploadUseMode=custom']),
   'labor.uploadCloud': { part: 'public', kind: 'flag', showIf: agreed },
-  'labor.uploadSignature': { part: 'public', kind: 'image', showIf: agreed },
   'labor.uploadHasRepresentative': choice(LABOR_UPLOAD_REPRESENTATIVE, agreed),
   'labor.uploadRepresentativeName': text(40, representative),
   'labor.uploadRepresentativeIdNo': { ...text(20, representative), uppercase: true },
-  'labor.uploadRepresentativeSignature': { part: 'public', kind: 'image', showIf: representative },
 };
 for (const prefix of datePrefixes) {
   for (const suffix of ['Y', 'M', 'D']) laborUploadFields[prefix + suffix] = text(suffix === 'Y' ? 3 : 2);
@@ -40,8 +38,6 @@ export const laborUploadRules: Rule[] = [
   { id: 'labor.uploadHasRepresentative', type: 'choice', keys: ['labor.uploadHasRepresentative'], required: true, showIf: agreed },
   { id: 'labor.uploadRepresentativeName', type: 'text', keys: ['labor.uploadRepresentativeName'], required: true, showIf: representative },
   { id: 'labor.uploadRepresentativeIdNo', type: 'twid', keys: ['labor.uploadRepresentativeIdNo'], required: true, showIf: representative },
-  { id: 'labor.uploadSignature', type: 'signature', keys: ['labor.uploadSignature'], required: true, showIf: agreed },
-  { id: 'labor.uploadRepresentativeSignature', type: 'signature', keys: ['labor.uploadRepresentativeSignature'], required: true, showIf: representative },
   { id: 'labor.uploadSigned', type: 'rocdate', keys: ['Y', 'M', 'D'].map(s => 'labor.uploadSigned' + s), required: true, range: 'past', showIf: agreed },
 ];
 
@@ -66,7 +62,7 @@ export function prepareLaborUploadDraft(values: FormValues, now = new Date()): F
   const validSigned = signed && signed <= todayIsoTaipei(now) ? signed : null;
   if (from && validSigned) return values;
 
-  const updated: FormValues = { ...values, 'labor.uploadSignature': '', 'labor.uploadRepresentativeSignature': '' };
+  const updated: FormValues = { ...values };
   const set = (key: string, value: string) => { updated[key] = value; };
   const date = todayRoc(validSigned ? new Date(validSigned) : now);
   if (!from) writeUploadDate('labor.uploadFrom', date, set);
@@ -74,7 +70,7 @@ export function prepareLaborUploadDraft(values: FormValues, now = new Date()): F
   return updated;
 }
 
-/** 同意範圍或身分異動後，簽名須重新確認；不影響其他健檢答案。 */
+/** 切換同意與否、期間或法定代理人時，清除不再適用的細項；不影響其他健檢答案。 */
 export function laborUploadOnSet(key: string, value: string | string[], set: (key: string, value: string | string[]) => void) {
   if (key === 'labor.uploadConsent') {
     for (const field of Object.keys(laborUploadFields)) if (field !== key) set(field, '');
@@ -86,11 +82,7 @@ export function laborUploadOnSet(key: string, value: string | string[], set: (ke
     if (key === 'labor.uploadYearsMode') set('labor.uploadYears', '');
     if (key === 'labor.uploadUseMode') set('labor.uploadUseYears', '');
     if (key === 'labor.uploadHasRepresentative' && value !== 'Y') {
-      for (const suffix of ['Name', 'IdNo', 'Signature']) set('labor.uploadRepresentative' + suffix, '');
-    }
-    if ((key.startsWith('labor.upload') && !key.endsWith('Signature')) || ['profile.name', 'profile.idType', 'profile.idNo', 'profile.sex', 'profile.birthY', 'profile.birthM', 'profile.birthD'].includes(key)) {
-      set('labor.uploadSignature', '');
-      set('labor.uploadRepresentativeSignature', '');
+      for (const suffix of ['Name', 'IdNo']) set('labor.uploadRepresentative' + suffix, '');
     }
   }
 }

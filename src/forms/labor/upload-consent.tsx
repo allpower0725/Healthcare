@@ -3,7 +3,6 @@
 import { useFormContext, useText } from '@/components/forms/context';
 import { Choices, Field, Flag, ShowIf, TextInput } from '@/components/forms/fields';
 import { StepCard } from '@/components/forms/sections';
-import { SignatureField } from '@/components/forms/signature';
 import { LABOR_UPLOAD_CONSENT, LABOR_UPLOAD_REPRESENTATIVE, LABOR_UPLOAD_USE, LABOR_UPLOAD_YEARS, laborUploadDate } from '@/lib/forms/defs/labor-upload';
 import { todayIsoTaipei } from '@/lib/forms/format';
 import { HOSPITAL_NAME } from '@/lib/forms/hospital';
@@ -52,7 +51,6 @@ export function LaborUploadConsent() {
   const { readOnly } = useFormContext();
   const consent = useText('labor.uploadConsent');
   const name = useText('profile.name');
-  const representativeName = useText('labor.uploadRepresentativeName');
   return <StepCard title="資料上傳同意書" className="labor-consent" desc="同意後，您可在健康存摺查閱依本同意書提供的自費檢驗（查）、藥品及醫材資料。">
     <div className="labor-consent__terms">
       <ConsentTerms name={name} />
@@ -92,14 +90,6 @@ export function LaborUploadConsent() {
           </Field>
           <Field rule="labor.uploadRepresentativeIdNo" label="法定代理人身分證號／證件號" htmlFor="labor-representative-id">
             <TextInput name="labor.uploadRepresentativeIdNo" id="labor-representative-id" uppercase maxLength={20} />
-          </Field>
-        </ShowIf>
-        <Field rule="labor.uploadSignature" label="立同意書人簽名" validateOnBlur={false} hint="請先確認上方資料與同意範圍再簽名。修改後需重新簽名。">
-          <SignatureField name="labor.uploadSignature" signer={name || '立同意書人'} />
-        </Field>
-        <ShowIf when="labor.uploadHasRepresentative=Y">
-          <Field rule="labor.uploadRepresentativeSignature" label="法定代理人簽名" validateOnBlur={false}>
-            <SignatureField name="labor.uploadRepresentativeSignature" signer={representativeName || '法定代理人'} />
           </Field>
         </ShowIf>
       </section>

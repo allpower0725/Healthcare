@@ -41,7 +41,7 @@ export const FORMS: Record<FormId, FormInfo> = {
     color: '#a23d5c',
     tint: '#f6a3b7',
     minutes: 3,
-    steps: 4,
+    steps: 3,
   },
   pap: {
     id: 'pap',
@@ -51,7 +51,7 @@ export const FORMS: Record<FormId, FormInfo> = {
     color: '#35507a',
     tint: '#b8cff0',
     minutes: 3,
-    steps: 4,
+    steps: 3,
   },
   oral: {
     id: 'oral',
@@ -61,7 +61,7 @@ export const FORMS: Record<FormId, FormInfo> = {
     color: '#a8384e',
     tint: '#f59fb3',
     minutes: 3,
-    steps: 4,
+    steps: 3,
     notice:
       '補助對象：30 歲以上有嚼檳榔（含已戒）或吸菸習慣之民眾、18 歲以上未滿 30 歲有嚼檳榔（含已戒）習慣之原住民，每 2 年 1 次。',
   },
@@ -73,7 +73,7 @@ export const FORMS: Record<FormId, FormInfo> = {
     color: '#9c4632',
     tint: '#f9a98e',
     minutes: 5,
-    steps: 7,
+    steps: 6,
   },
   fit: {
     id: 'fit',
@@ -83,7 +83,7 @@ export const FORMS: Record<FormId, FormInfo> = {
     color: '#2e7a53',
     tint: '#a9e6c4',
     minutes: 3,
-    steps: 4,
+    steps: 3,
   },
   adult: {
     id: 'adult',
@@ -93,7 +93,7 @@ export const FORMS: Record<FormId, FormInfo> = {
     color: '#b83a46',
     tint: '#f7bccb',
     minutes: 4,
-    steps: 5,
+    steps: 4,
   },
 };
 

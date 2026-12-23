@@ -166,7 +166,7 @@ describe('預約前台', () => {
 });
 
 describe('公開預約驗證', () => {
-  it('含資料上傳同意書的健檢表會回傳可定位的欄位錯誤，補齊簽名後可送出並重試', async () => {
+  it('含資料上傳同意書的健檢表會回傳可定位的欄位錯誤，補齊後可送出並重試', async () => {
     const lookup = await lookupAppointment(input, 'valid');
     if (!lookup.ok) throw new Error(lookup.message);
     const date = weekday(lookup.calendar.firstDate) === 0 ? addDays(lookup.calendar.firstDate, 1) : lookup.calendar.firstDate;
@@ -178,14 +178,14 @@ describe('公開預約驗證', () => {
       ...laborPublicSample(), 'labor.uploadConsent': 'Y',
       'labor.uploadFromY': '115', 'labor.uploadFromM': '1', 'labor.uploadFromD': '1',
       'labor.uploadYearsMode': 'seven', 'labor.uploadUseMode': 'permanent',
-      'labor.uploadHasRepresentative': 'N', 'labor.uploadSignature': '',
+      'labor.uploadHasRepresentative': '',
       'labor.uploadSignedY': signed.y, 'labor.uploadSignedM': signed.m, 'labor.uploadSignedD': signed.d,
     };
     expect(await submitAppointmentIntake(id, null, values, 'valid')).toMatchObject({
-      ok: false, errors: { 'labor.uploadSignature': expect.any(String) },
+      ok: false, errors: { 'labor.uploadHasRepresentative': expect.any(String) },
     });
     expect(await db.select().from(submissions)).toHaveLength(0);
-    values['labor.uploadSignature'] = 'data:image/png;base64,iVBORw0KGgo=';
+    values['labor.uploadHasRepresentative'] = 'N';
     expect(await submitAppointmentIntake(id, null, values, 'valid')).toMatchObject({ ok: true, version: 1 });
     expect(await submitAppointmentIntake(id, null, values, 'valid')).toMatchObject({ ok: true, version: 1 });
     expect(await db.select().from(submissions)).toHaveLength(1);

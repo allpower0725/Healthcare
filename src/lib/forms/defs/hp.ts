@@ -233,7 +233,6 @@ const fields: Record<string, FieldSpec> = {
       ...(q.other ? [[`${q.key}Other`, text(20, `${q.key}=3`)]] : []),
     ]),
   ),
-  'hp.sigConsent': { part: 'public', kind: 'image' },
 
   ...chartNoField('hp'),
   'hp.pay': { part: 'staff', kind: 'choice', options: optionValues(O.pay) },
@@ -337,7 +336,6 @@ const publicRules: Rule[] = [
     required(q.key),
     ...(q.other ? [requiredText(`${q.key}Other`, `請說明${q.other}`, `${q.key}=3`)] : []),
   ]),
-  { id: 'hp.sigConsent', type: 'signature', keys: ['hp.sigConsent'], required: true },
 ];
 
 export const hpDef: FormDef = {

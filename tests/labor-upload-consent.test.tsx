@@ -21,7 +21,7 @@ const agreed = () => ({
   ...laborPublicSample(), 'labor.uploadConsent': 'Y',
   'labor.uploadFromY': '115', 'labor.uploadFromM': '1', 'labor.uploadFromD': '1',
   'labor.uploadYearsMode': 'seven', 'labor.uploadUseMode': 'permanent',
-  'labor.uploadHasRepresentative': 'N', 'labor.uploadSignature': SIGNATURE,
+  'labor.uploadHasRepresentative': 'N',
   'labor.uploadSignedY': '115', 'labor.uploadSignedM': '1', 'labor.uploadSignedD': '1',
 });
 const errors = (extra: Record<string, string> = {}) => validateRules(laborDef.publicRules, sanitize(laborDef, 'public', { ...agreed(), ...extra }), NOW);
@@ -29,11 +29,11 @@ const errors = (extra: Record<string, string> = {}) => validateRules(laborDef.pu
 describe('勞工自費資料上傳同意', () => {
   it('同意必答、不預選；不同意可送出且清除所有同意細項', () => {
     expect(errors({ 'labor.uploadConsent': '' })).toHaveProperty('labor.uploadConsent');
-    const values = sanitize(laborDef, 'public', { ...agreed(), 'labor.uploadConsent': 'N', 'labor.uploadCloud': '1', 'labor.uploadRepresentativeSignature': SIGNATURE });
+    const values = sanitize(laborDef, 'public', { ...agreed(), 'labor.uploadConsent': 'N', 'labor.uploadCloud': '1' });
     expect(validateRules(laborDef.publicRules, values, NOW)).toEqual({});
     for (const key of Object.keys(laborUploadFields).filter(key => key !== 'labor.uploadConsent')) expect(values[key]).toBe('');
   });
-  it.each(['labor.uploadYearsMode', 'labor.uploadUseMode', 'labor.uploadHasRepresentative', 'labor.uploadSignature'])('同意時 %s 不可空白', key => {
+  it.each(['labor.uploadYearsMode', 'labor.uploadUseMode', 'labor.uploadHasRepresentative'])('同意時 %s 不可空白', key => {
     expect(errors({ [key]: '' })).toHaveProperty(key);
   });
   it('兩種期間保留原稿選項，自訂年數須為正整數且只保留適用值', () => {
@@ -51,13 +51,13 @@ describe('勞工自費資料上傳同意', () => {
     expect(errors({ 'labor.uploadFromY': '113', 'labor.uploadFromM': '2', 'labor.uploadFromD': '29' })).toEqual({});
     expect(errors({ 'labor.uploadSignedY': '116' })).toHaveProperty('labor.uploadSigned');
   });
-  it('法定代理人有無控制姓名、證件號與獨立簽名；證件號大寫且保留護照', () => {
+  it('法定代理人有無控制姓名與證件號；證件號大寫且保留護照', () => {
     const base = { 'labor.uploadHasRepresentative': 'Y' };
-    expect(errors(base)).toMatchObject({ 'labor.uploadRepresentativeName': expect.any(String), 'labor.uploadRepresentativeIdNo': expect.any(String), 'labor.uploadRepresentativeSignature': expect.any(String) });
-    expect(errors({ ...base, 'labor.uploadRepresentativeName': '代理人', 'labor.uploadRepresentativeIdNo': 'p12345678', 'labor.uploadRepresentativeSignature': SIGNATURE })).toEqual({});
+    expect(errors(base)).toMatchObject({ 'labor.uploadRepresentativeName': expect.any(String), 'labor.uploadRepresentativeIdNo': expect.any(String) });
+    expect(errors({ ...base, 'labor.uploadRepresentativeName': '代理人', 'labor.uploadRepresentativeIdNo': 'p12345678' })).toEqual({});
     expect(sanitize(laborDef, 'public', { ...agreed(), ...base, 'labor.uploadRepresentativeIdNo': ' p1234 5678 ' })['labor.uploadRepresentativeIdNo']).toBe('P12345678');
   });
-  it('選同意時帶入台灣當天；修改同意範圍、身分或日期後清除簽名', () => {
+  it('選同意時帶入台灣當天；改為不同意時清除細項', () => {
     let values: Record<string, string | string[]> = { ...agreed() };
     const set = (key: string, value: string | string[]) => { values[key] = value; };
     laborUploadOnSet('labor.uploadConsent', 'Y', set);
@@ -65,40 +65,38 @@ describe('勞工自費資料上傳同意', () => {
     expect(values).toMatchObject({
       'labor.uploadFromY': today.y, 'labor.uploadFromM': today.m, 'labor.uploadFromD': today.d,
       'labor.uploadSignedY': today.y, 'labor.uploadSignedM': today.m, 'labor.uploadSignedD': today.d,
-      'labor.uploadSignature': '',
     });
-    for (const key of ['profile.name', 'labor.uploadFromY', 'labor.uploadCloud', 'labor.uploadSignedM', 'labor.uploadRepresentativeName']) {
-      values['labor.uploadSignature'] = SIGNATURE; values['labor.uploadRepresentativeSignature'] = SIGNATURE;
-      laborUploadOnSet(key, 'new', set);
-      expect(values).toMatchObject({ 'labor.uploadSignature': '', 'labor.uploadRepresentativeSignature': '' });
-    }
     values = { ...agreed(), 'labor.uploadRepresentativeName': '代理人' };
     laborUploadOnSet('labor.uploadConsent', 'N', set);
     expect(values['labor.uploadRepresentativeName']).toBe('');
     expect(values['labor.company']).toBe('測試事業單位');
   });
-  it('舊草稿補齊缺漏日期並請重新簽名，保留原有有效日期', () => {
+  it('舊草稿補齊缺漏日期，保留原有有效日期', () => {
     const complete = agreed();
     expect(prepareLaborUploadDraft(complete, NOW)).toBe(complete);
     const oldDraft = { ...complete, 'labor.uploadFromY': '', 'labor.uploadFromM': '', 'labor.uploadFromD': '' };
     const restored = prepareLaborUploadDraft(oldDraft, NOW);
-    expect(restored).toMatchObject({ 'labor.uploadFromY': '115', 'labor.uploadFromM': '1', 'labor.uploadFromD': '1', 'labor.uploadSignature': '' });
-    expect(oldDraft['labor.uploadSignature']).toBe(SIGNATURE);
+    expect(restored).toMatchObject({ 'labor.uploadFromY': '115', 'labor.uploadFromM': '1', 'labor.uploadFromD': '1' });
+    expect(oldDraft['labor.uploadFromY']).toBe('');
     const taipeiMidnight = new Date('2026-11-05T16:00:00Z');
     expect(prepareLaborUploadDraft({ ...oldDraft, 'labor.uploadSignedD': '' }, taipeiMidnight)).toMatchObject({
       'labor.uploadFromY': '115', 'labor.uploadFromM': '11', 'labor.uploadFromD': '6',
       'labor.uploadSignedY': '115', 'labor.uploadSignedM': '11', 'labor.uploadSignedD': '6',
     });
   });
-  it('原樣同意書僅同意時列印；兩處院名、基本資料、簽名與代理人條件正確', () => {
+  it('原樣同意書僅同意時列印；兩處院名、基本資料與代理人條件正確，歷史簽名照印', () => {
     const print = (values: Record<string, string | string[]>) => renderToStaticMarkup(<LaborPrint data={values} />);
-    const html = print({ ...agreed(), 'labor.uploadHasRepresentative': 'Y', 'labor.uploadRepresentativeName': '代理人', 'labor.uploadRepresentativeSignature': SIGNATURE, 'labor.uploadCloud': '1' });
+    const html = print({ ...agreed(), 'labor.uploadSignature': SIGNATURE, 'labor.uploadHasRepresentative': 'Y', 'labor.uploadRepresentativeName': '代理人', 'labor.uploadRepresentativeSignature': SIGNATURE, 'labor.uploadCloud': '1' });
     expect(html.match(/class="ps-page"/g)).toHaveLength(2);
     expect(html).toContain('/forms/labor-upload-template.svg');
     const consent = html.slice(html.lastIndexOf('<section'));
     expect(consent.match(/烏日澄清醫院/g)).toHaveLength(2);
     expect(html).toContain('立同意書人簽名');
     expect(html).toContain('法定代理人簽名');
+    // 新案件沒有電子簽名：底稿仍在（含簽名欄），不套印圖片
+    const unsigned = print(agreed());
+    expect(unsigned).toContain('/forms/labor-upload-template.svg');
+    expect(unsigned).not.toContain('labor-upload-signature');
     expect(html).not.toContain('labor@example.com');
     expect(print(laborPublicSample()).match(/class="ps-page"/g)).toHaveLength(1);
     const old = { ...laborPublicSample() }; delete old['labor.uploadConsent'];
@@ -122,7 +120,7 @@ describe('勞工自費資料上傳同意', () => {
     const signed = renderConsent(agreed());
     expect(signed).toContain('<strong>測試勞工</strong>');
     expect(signed.match(/dateTime="2026-01-01"/gi)).toHaveLength(2);
-    expect(signed).toContain('立同意書人簽名');
+    expect(signed).not.toContain('簽名');
     expect(signed).not.toMatch(/確認身分並簽名|labor-consent__identity/);
     expect(signed).not.toMatch(/name="labor\.upload(?:From|Signed)[YMD]"/);
   });
@@ -133,14 +131,14 @@ describe('勞工同意書資料流程', () => {
     await resetDb();
     await db.update(formSettings).set({ isOpen: true }).where(eq(formSettings.formId, 'labor'));
   });
-  it('儲存簽名及選項；同筆改不同意後清除同意細項、不重複案件', async () => {
+  it('儲存選項；同筆改不同意後清除同意細項、不重複案件', async () => {
     const first = await createPublicSubmission('labor', agreed(), 'upload-device');
     if (!first.ok) throw new Error('submit failed');
     const saved = (await getSubmission(first.id))!;
-    expect(saved.publicData['labor.uploadSignature']).toBe(SIGNATURE);
+    expect(saved.publicData['labor.uploadYearsMode']).toBe('seven');
     expect(await returnToPublic(first.id, 'upload-device')).toMatchObject({ ok: true });
     expect(await resubmitPublic(first.id, 'upload-device', { ...agreed(), 'labor.uploadConsent': 'N' }, new Date(), saved.publicSubmittedAt.toISOString())).toMatchObject({ ok: true });
-    expect((await getSubmission(first.id))?.publicData).toMatchObject({ 'labor.uploadConsent': 'N', 'labor.uploadSignature': '', 'labor.uploadFromY': '' });
+    expect((await getSubmission(first.id))?.publicData).toMatchObject({ 'labor.uploadConsent': 'N', 'labor.uploadFromY': '' });
     expect(await db.select({ id: submissions.id }).from(submissions)).toHaveLength(1);
   });
   it('歷史未填同意書仍可院所確認；再次由民眾送出時需完成同意選擇', async () => {

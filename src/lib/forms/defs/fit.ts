@@ -329,8 +329,6 @@ const fields: Record<string, FieldSpec> = {
   'fit.quitAge': text('public', 3, { digits: true, showIf: [...ANNEX_AGREED, 'fit.smoke=1', 'fit.smokeHabit=1'] }),
   ...annexTableFields(FIT_ANNEX_TABLES[0]),
   ...annexTableFields(FIT_ANNEX_TABLES[1]),
-  'fit.sigAnnex': { part: 'public', kind: 'image', showIf: FIT_ANNEX },
-  'fit.sigConsent': { part: 'public', kind: 'image' },
 
   ...chartNoField('fit'),
   'fit.pay': choice('staff', O.pay),
@@ -404,8 +402,6 @@ const publicRules: Rule[] = [
     }),
   ),
   ...FIT_ANNEX_TABLES.flatMap(annexTableRules),
-  { id: 'fit.sigAnnex', type: 'signature', keys: ['fit.sigAnnex'], required: true, showIf: FIT_ANNEX },
-  { id: 'fit.sigConsent', type: 'signature', keys: ['fit.sigConsent'], required: true },
 ];
 
 // 院所區的日期只檢查格式；附表的訪問日期取決於民眾的答案，不適用時已被清空，不需條件

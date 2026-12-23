@@ -51,7 +51,7 @@ describe('子宮頸抹片', () => {
       'pap.nationality': '1',
       'pap.van': '1',
       'pap.pay': '1',
-      'pap.redo': '2',
+      'pap.redo': '',
       'pap.doubleCervix': '',
       'pap.collectorRole': '',
       'pap.withHpv': '',
@@ -293,22 +293,20 @@ describe('糞便潛血檢查：民眾區', () => {
     expect(errors()).toEqual({});
   });
 
-  it('吸菸及家族史都不是「有」時，附表不需填寫也不需簽名', () => {
-    expect(errors({ ...noAnnex, 'fit.sigAnnex': '' })).toEqual({});
+  it('吸菸及家族史都不是「有」時，附表不需填寫', () => {
+    expect(errors(noAnnex)).toEqual({});
     expect(clean(noAnnex)).toMatchObject({
       'fit.smokeAge': '',
       'fit.annexConsent': '',
       'fit.smokeHabit': '',
       'fit.t1Rel': [],
       'fit.t1FatherAge1': '',
-      'fit.sigAnnex': '',
     });
   });
 
-  it('附表須選擇是否同意並簽名；不同意時不問吸菸習慣與家族罹癌表', () => {
-    expect(errors({ 'fit.annexConsent': '', 'fit.sigAnnex': '' })).toEqual({
+  it('附表須選擇是否同意；不同意時不問吸菸習慣與家族罹癌表', () => {
+    expect(errors({ 'fit.annexConsent': '' })).toEqual({
       'fit.annexConsent': '請選擇一個選項',
-      'fit.sigAnnex': '請點選「點此簽名」完成簽名',
     });
     expect(errors({ 'fit.annexConsent': 'N' })).toEqual({});
     expect(clean({ 'fit.annexConsent': 'N' })).toMatchObject({
@@ -316,7 +314,6 @@ describe('糞便潛血檢查：民眾區', () => {
       'fit.quitAge': '',
       'fit.t1Rel': [],
       'fit.t1SibAge2': '',
-      'fit.sigAnnex': SIGNATURE,
     });
   });
 

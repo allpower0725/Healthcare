@@ -20,9 +20,6 @@ import { useAppointmentRequest } from '../use-appointment-request';
 
 const def = getFormDef('labor')!;
 type Intake = { values: FormValues; status: SubmissionStatus; version: number };
-function withoutSignatures(values: FormValues): FormValues {
-  return { ...values, 'labor.uploadSignature': '', 'labor.uploadRepresentativeSignature': '' };
-}
 function focusInvalidField(rule: string) {
   const field = document.getElementById(`field-${rule}`);
   const control = field?.querySelector<HTMLElement>('input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled)');
@@ -42,7 +39,7 @@ export function AppointmentIntake({ id, identity, intake, editable: initialEdita
   const canFill = editable && (status === 'draft' || status === 'returned');
   const changed = useRef(false);
   const initialValues = {
-    ...(intake?.status === 'returned' ? withoutSignatures(intake.values) : intake?.values), ...identity,
+    ...intake?.values, ...identity,
   };
   const form = useFormState(def, canFill ? prepareLaborUploadDraft(initialValues) : initialValues, {
     rules: def.publicRules,
@@ -120,14 +117,14 @@ export function AppointmentIntake({ id, identity, intake, editable: initialEdita
       if (result) showResult({ title: '退回修改未完成', tone: 'error', message: result.message });
       return;
     }
-    const values = prepareLaborUploadDraft(withoutSignatures(form.latest.current));
+    const values = prepareLaborUploadDraft(form.latest.current);
     changed.current = true;
     replace(values);
     setStatus('returned');
     setVersion(result.version);
     setEditable(result.editable);
     if (result.editable) void appointmentDraft.save(id, result.version, values);
-    showResult({ title: '已退回修改', tone: 'success', message: '請修改內容，並重新完成適用的同意書簽名後再次送出。' });
+    showResult({ title: '已退回修改', tone: 'success', message: '請修改內容後再次送出。' });
   }
 
   return <PublicChrome currentFormId="labor" progress={canFill ? 50 : 100}

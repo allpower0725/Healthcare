@@ -2,7 +2,6 @@
 
 import { Choices, Field, RocDateInputs, RocYearInput, ShowIf } from '@/components/forms/fields';
 import { ProfileSection, RegisteredRegionStep, StepCard } from '@/components/forms/sections';
-import { SignatureField } from '@/components/forms/signature';
 import { PAP_QUESTIONS } from '@/lib/forms/defs/pap';
 
 function Question({ q }: { q: (typeof PAP_QUESTIONS)[number] }) {
@@ -20,7 +19,7 @@ function Question({ q }: { q: (typeof PAP_QUESTIONS)[number] }) {
   );
 }
 
-/** 子宮頸抹片民眾填寫區：基本資料 → 戶籍地址 → 健康狀況 → 同意與簽名 */
+/** 子宮頸抹片民眾填寫區：基本資料 → 戶籍地址 → 健康狀況 */
 export function PapPublic({ prefilled }: { prefilled: boolean }) {
   const [q9, q10, ...rest] = PAP_QUESTIONS;
   return (
@@ -46,15 +45,6 @@ export function PapPublic({ prefilled }: { prefilled: boolean }) {
         {rest.map((q) => (
           <Question key={q.key} q={q} />
         ))}
-      </StepCard>
-
-      <StepCard no={4} title="同意與簽名" desc="請確認以上資料無誤後簽名。">
-        <p className="statement">
-          本表資料將會作為衛生及學術單位進行個案追蹤關懷及健康管理、資格檢核、比對連結、統計分析、政策評估及其他相關目的使用。
-        </p>
-        <Field rule="pap.sigConsent" label="本人同意接受檢查，確認以上資料正確無誤。" validateOnBlur={false}>
-          <SignatureField name="pap.sigConsent" signer="受檢者本人" />
-        </Field>
       </StepCard>
     </>
   );

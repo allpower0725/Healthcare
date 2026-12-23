@@ -79,7 +79,7 @@ IndexedDB 暫存、草稿恢復、清理與背景狀態更新都不取得 token�
 1. 正式頁面沒有「本機開發模式」或安全驗證不可用的提示。
 2. 以合成資料送出一筆，確認資料成功儲存；Google Console 有對應的 `public_submit` assessment，回傳 action、hostname 與分數符合條件。
 3. 退回修改及重新送出分別使用 `public_return`、`public_resubmit`；每次操作及重試取得新 token。不得把 token 寫入 IndexedDB 或問卷欄位。
-4. 模擬拒絕／服務異常時，填寫內容與簽名仍保留，遮罩解除、按鈕可重試；成功重試不新增重複問卷。
+4. 模擬拒絕／服務異常時，填寫內容仍保留，遮罩解除、按鈕可重試；成功重試不新增重複問卷。
 5. 驗證 IndexedDB 自動暫存不跳遮罩，正常手機填寫不被中斷；列印準備完成後，網頁遮罩先解除，再進原生列印介面。
 6. 確認 Google 使用量與計費設定。官方目前提供每月前 10,000 次 assessment 免費；超量繼續使用需啟用計費。本專案不會自動開啟計費。驗證額度耗盡同樣會阻擋送出，請由專案管理者監看用量。[官方額度說明](https://docs.cloud.google.com/recaptcha/docs/create-assessment-website)
 

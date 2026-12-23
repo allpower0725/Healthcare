@@ -2,10 +2,9 @@
 
 import { Choices, Field } from '@/components/forms/fields';
 import { ProfileSection, RegisteredRegionStep, StepCard } from '@/components/forms/sections';
-import { SignatureField } from '@/components/forms/signature';
 import { HPV_QUESTIONS } from '@/lib/forms/defs/hpv';
 
-/** HPV 民眾填寫區：基本資料 → 戶籍地址 → 健康狀況 → 同意與簽名 */
+/** HPV 民眾填寫區：基本資料 → 戶籍地址 → 健康狀況 */
 export function HpvPublic({ prefilled }: { prefilled: boolean }) {
   return (
     <>
@@ -19,15 +18,6 @@ export function HpvPublic({ prefilled }: { prefilled: boolean }) {
             <Choices name={q.key} options={q.options} />
           </Field>
         ))}
-      </StepCard>
-
-      <StepCard no={4} title="同意與簽名" desc="請確認以上資料無誤後簽名。">
-        <p className="statement">
-          本表資料將會作為衛生及學術單位進行個案追蹤關懷及健康管理、資格檢核、比對連結、統計分析、政策評估及其他相關目的使用。
-        </p>
-        <Field rule="hpv.sigConsent" label="本人同意接受檢查，確認以上資料正確無誤。" validateOnBlur={false}>
-          <SignatureField name="hpv.sigConsent" signer="受檢者本人" />
-        </Field>
       </StepCard>
     </>
   );

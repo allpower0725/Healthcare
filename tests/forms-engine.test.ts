@@ -75,10 +75,10 @@ describe('欄位清理', () => {
   });
 
   it('簽名只接受 PNG data URL 且不超過 300 KB', () => {
-    const bad = sanitize(hpvDef, 'public', { ...hpvPublicSample(), 'hpv.sigConsent': 'javascript:alert(1)' });
-    expect(bad['hpv.sigConsent']).toBe('');
-    const huge = `data:image/png;base64,${'A'.repeat(310 * 1024)}`;
-    expect(sanitize(hpvDef, 'public', { ...hpvPublicSample(), 'hpv.sigConsent': huge })['hpv.sigConsent']).toBe('');
+    const clean = (value: string) => sanitize(hpvDef, 'staff', { 'hpv.sigCollector': value })['hpv.sigCollector'];
+    expect(clean('data:image/png;base64,iVBORw0KGgo=')).toBe('data:image/png;base64,iVBORw0KGgo=');
+    expect(clean('javascript:alert(1)')).toBe('');
+    expect(clean(`data:image/png;base64,${'A'.repeat(310 * 1024)}`)).toBe('');
   });
 
   it('非物件輸入視為空白', () => {
@@ -93,9 +93,9 @@ describe('HPV 民眾區驗證', () => {
   });
 
   it('必填欄位未填', () => {
-    const values = sanitize(hpvDef, 'public', { ...hpvPublicSample(), 'hpv.q12': '', 'hpv.sigConsent': '' });
+    const values = sanitize(hpvDef, 'public', { ...hpvPublicSample(), 'hpv.q12': '', 'hpv.q13': '' });
     const errors = validateRules(hpvDef.publicRules, values, NOW);
-    expect(Object.keys(errors).sort()).toEqual(['hpv.q12', 'hpv.sigConsent']);
+    expect(Object.keys(errors).sort()).toEqual(['hpv.q12', 'hpv.q13']);
   });
 
   it('出生日期：不存在、晚於今天、誤填西元年', () => {

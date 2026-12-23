@@ -37,7 +37,6 @@ export function hpvPublicSample(): Record<string, string> {
     'hpv.q15': '4',
     'hpv.q16': '5',
     'hpv.q17': '4',
-    'hpv.sigConsent': 'data:image/png;base64,iVBORw0KGgo=',
   };
 }
 
@@ -72,7 +71,6 @@ export function adultPublicSample(): Record<string, string | string[]> {
   };
 }
 
-const SIGNATURE = 'data:image/png;base64,iVBORw0KGgo=';
 
 /** 共用基本資料（通過驗證） */
 function profileSample(): Record<string, string> {
@@ -107,7 +105,6 @@ export function papPublicSample(): Record<string, string | string[]> {
     'pap.q14': '2',
     'pap.q15': '1',
     'pap.q15Year': '100',
-    'pap.sigConsent': SIGNATURE,
   };
 }
 
@@ -121,7 +118,6 @@ export function oralPublicSample(): Record<string, string | string[]> {
     'oral.betel': '1',
     'oral.smoke': '2',
     'oral.symptom': '0',
-    'oral.sigConsent': SIGNATURE,
   };
 }
 
@@ -154,7 +150,6 @@ export function hpPublicSample(): Record<string, string | string[]> {
     'hp.pickled': '0',
     'hp.smoked': '1',
     'hp.raw': '0',
-    'hp.sigConsent': SIGNATURE,
   };
 }
 
@@ -177,7 +172,5 @@ export function fitPublicSample(): Record<string, string | string[]> {
     'fit.t1SibN': '2',
     'fit.t1SibAge1': '55',
     'fit.t1SibAge2': '61',
-    'fit.sigAnnex': SIGNATURE,
-    'fit.sigConsent': SIGNATURE,
   };
 }

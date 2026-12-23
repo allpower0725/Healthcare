@@ -213,7 +213,6 @@ const fields: Record<string, FieldSpec> = {
   ...PROFILE_FIELDS,
   ...REGISTERED_REGION_FIELDS,
   ...Object.fromEntries(HPV_QUESTIONS.map((q) => [q.key, choice('public', q.options)])),
-  'hpv.sigConsent': { part: 'public', kind: 'image' },
 
   ...chartNoField('hpv'),
   'hpv.nationality': choice('staff', O.nationality),
@@ -250,7 +249,6 @@ const publicRules: Rule[] = [
   ...PROFILE_RULES,
   REGISTERED_REGION_RULE,
   ...HPV_QUESTIONS.map((q): Rule => ({ id: q.key, type: 'choice', keys: [q.key], required: true })),
-  { id: 'hpv.sigConsent', type: 'signature', keys: ['hpv.sigConsent'], required: true },
 ];
 
 const staffRules: Rule[] = [

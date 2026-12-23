@@ -203,9 +203,6 @@
             "3": "不知道",
             "4": "從未檢查過"
           }
-        },
-        "hpv.sigConsent": {
-          "label": "受檢者同意簽名"
         }
       },
       "staff_data": {
@@ -544,9 +541,6 @@
         },
         "pap.q15Year": {
           "label": "HPV 疫苗接種年份（民國年）"
-        },
-        "pap.sigConsent": {
-          "label": "受檢者同意簽名"
         }
       },
       "staff_data": {
@@ -900,9 +894,6 @@
             "0": "無",
             "1": "有"
           }
-        },
-        "oral.sigConsent": {
-          "label": "受檢者同意簽名"
         }
       },
       "staff_data": {
@@ -1493,9 +1484,6 @@
             "0": "無",
             "1": "有"
           }
-        },
-        "hp.sigConsent": {
-          "label": "受檢者同意簽名"
         }
       },
       "staff_data": {
@@ -2100,12 +2088,6 @@
         },
         "fit.t2MatAge10": {
           "label": "其他癌症家族史－其他母系親屬第 10 位罹癌年紀（歲）"
-        },
-        "fit.sigAnnex": {
-          "label": "附表－受檢者本人簽名"
-        },
-        "fit.sigConsent": {
-          "label": "受檢者同意簽名"
         }
       },
       "staff_data": {
@@ -3312,9 +3294,6 @@
             "1": "勾選"
           }
         },
-        "labor.uploadSignature": {
-          "label": "資料上傳同意書本人簽名"
-        },
         "labor.uploadHasRepresentative": {
           "label": "是否有法定代理人",
           "options": {
@@ -3327,9 +3306,6 @@
         },
         "labor.uploadRepresentativeIdNo": {
           "label": "法定代理人身分證號／證件號"
-        },
-        "labor.uploadRepresentativeSignature": {
-          "label": "資料上傳同意書法定代理人簽名"
         },
         "labor.uploadFromY": {
           "label": "資料上傳同意書的資料起算日期（民國年）"

@@ -291,7 +291,7 @@ describe('糞便潛血檢查', () => {
     });
     expect(resubmitted).toEqual({ ok: true });
     const row = await getSubmission(created.id);
-    expect(row?.publicData).toMatchObject({ 'fit.annexConsent': '', 'fit.t1Rel': [], 'fit.sigAnnex': '' });
+    expect(row?.publicData).toMatchObject({ 'fit.annexConsent': '', 'fit.t1Rel': [] });
 
     expect(await completeSubmission(staff.id, created.id, row!.version, row!.staffData)).toMatchObject({ ok: true });
     expect((await getSubmission(created.id))?.staffData).toMatchObject({

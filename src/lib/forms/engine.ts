@@ -44,8 +44,7 @@ export type RuleType =
   | 'phone'
   | 'email'
   | 'address'
-  | 'region'
-  | 'signature';
+  | 'region';
 
 /**
  * 驗證規則（對應原表單的 .field[data-required][data-type]）。
@@ -275,7 +274,6 @@ function ruleError(rule: Rule, values: FormValues, today: string): string | null
         choice: '請選擇一個選項',
         multi: '請至少選擇一項',
         twid: '請填寫身分證統一編號、統一證號或護照號碼',
-        signature: '請點選「點此簽名」完成簽名',
       };
       return rule.msg ?? fallback[rule.type] ?? '請填寫此欄位';
     }

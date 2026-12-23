@@ -20,10 +20,10 @@ import { createUser, resetDb } from './helpers';
 const errors = (extra: Record<string, string | string[]> = {}) => validateRules(laborDef.publicRules, sanitize(laborDef, 'public', { ...laborPublicSample(), ...extra }));
 
 describe('勞工健康檢查欄位', () => {
-  it('不同意資料上傳的最小完整問卷不要求地址、電話、教育及簽名', () => {
+  it('不同意資料上傳的最小完整問卷不要求地址、電話及教育', () => {
     expect(errors()).toEqual({});
     expect(errors({ 'labor.company': '' })).toEqual({});
-    expect(errors({ 'labor.uploadConsent': 'Y' })).toHaveProperty('labor.uploadSignature');
+    expect(errors({ 'labor.uploadConsent': 'Y' })).toHaveProperty('labor.uploadHasRepresentative');
     // 院所確認只有選填的病歷號
     expect(Object.keys(sanitize(laborDef, 'staff', {}))).toEqual(['labor.chartNo']);
   });

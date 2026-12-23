@@ -167,7 +167,6 @@ const fields: Record<string, FieldSpec> = {
   'oral.betel': choice('public', O.betel),
   'oral.smoke': choice('public', O.smoke),
   'oral.symptom': choice('public', O.noYes),
-  'oral.sigConsent': { part: 'public', kind: 'image' },
 
   ...chartNoField('oral'),
   'oral.pay': choice('staff', O.pay),
@@ -210,7 +209,6 @@ const publicRules: Rule[] = [
   { id: 'oral.betel', type: 'choice', keys: ['oral.betel'], required: true },
   { id: 'oral.smoke', type: 'choice', keys: ['oral.smoke'], required: true },
   { id: 'oral.symptom', type: 'choice', keys: ['oral.symptom'], required: true },
-  { id: 'oral.sigConsent', type: 'signature', keys: ['oral.sigConsent'], required: true },
 ];
 
 /** 選項後面的說明欄：選了該選項就必填（條件與欄位顯示條件相同） */

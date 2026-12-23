@@ -65,7 +65,7 @@ async function Poster({ params }: { params: Params }) {
 
             <ol className={styles.steps}>
               <li>手機相機掃描 QR code</li>
-              <li>{isAppointment ? '選擇預約日期與健檢套餐' : '填寫基本資料並簽名'}</li>
+              <li>{isAppointment ? '選擇預約日期與健檢套餐' : '填寫基本資料與問卷'}</li>
               <li>{isAppointment ? '送出預約，等候院所確認' : '送出後出示畫面給櫃台'}</li>
             </ol>
 

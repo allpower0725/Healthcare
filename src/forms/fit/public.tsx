@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { useFormContext } from '@/components/forms/context';
 import { Checks, Choices, Field, ShowIf, TextInput } from '@/components/forms/fields';
 import { MobileField, ProfileSection, StepCard } from '@/components/forms/sections';
-import { SignatureField } from '@/components/forms/signature';
 import {
   FIT_AGE_SLOTS,
   FIT_ANNEX,
@@ -164,7 +163,7 @@ function AnnexTable({ table }: { table: (typeof FIT_ANNEX_TABLES)[number] }) {
   );
 }
 
-/** 糞便潛血檢查民眾填寫區：基本資料 → 其他個人資料 → 吸菸、家族病史與症狀 →（附表五之六）→ 同意與簽名 */
+/** 糞便潛血檢查民眾填寫區：基本資料 → 其他個人資料 → 吸菸、家族病史與症狀 →（附表五之六） */
 export function FitPublic({ prefilled }: { prefilled: boolean }) {
   return (
     <>
@@ -252,20 +251,8 @@ export function FitPublic({ prefilled }: { prefilled: boolean }) {
               其他父系親屬：僅含曾祖父母、祖父母、伯、叔、姑、姪男（女）、孫子（女）。其他母系親屬：僅含外曾祖父母、外祖父母、舅父、姨母、外甥（女）、外孫子（女）。罹癌人數填幾位，就會出現幾格罹癌年紀；{`超過 ${FIT_AGE_SLOTS} 位時，請填最年輕的 ${FIT_AGE_SLOTS} 位。`}
             </p>
           </ShowIf>
-          <Field rule="fit.sigAnnex" label="本人簽名" validateOnBlur={false}>
-            <SignatureField name="fit.sigAnnex" signer="受檢者本人" />
-          </Field>
         </StepCard>
       </ShowIf>
-
-      <StepCard no={4} title="同意與簽名" desc="請確認以上資料無誤後簽名。">
-        <p className="statement">
-          本人同意接受糞便潛血檢查，本表資料將作為衛生及學術單位進行個案追蹤關懷及健康管理、資格檢核、比對連結、統計分析、政策評估及其他相關目的使用。
-        </p>
-        <Field rule="fit.sigConsent" label="確認以上資料正確無誤。" validateOnBlur={false}>
-          <SignatureField name="fit.sigConsent" signer="受檢者本人" />
-        </Field>
-      </StepCard>
     </>
   );
 }

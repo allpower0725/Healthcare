@@ -184,7 +184,6 @@ const fields: Record<string, FieldSpec> = {
   'pap.q11M': { part: 'public', kind: 'text', maxLength: 2, digits: true, showIf: NOT_MENOPAUSE },
   'pap.q11D': { part: 'public', kind: 'text', maxLength: 2, digits: true, showIf: NOT_MENOPAUSE },
   'pap.q15Year': { part: 'public', kind: 'text', maxLength: 3, digits: true, showIf: 'pap.q15=1' },
-  'pap.sigConsent': { part: 'public', kind: 'image' },
 
   // 收案資訊
   'pap.nationality': choice('staff', O.nationality),
@@ -256,7 +255,6 @@ const publicRules: Rule[] = [
     showIf: NOT_MENOPAUSE,
   },
   { id: 'pap.q15Year', type: 'number', keys: ['pap.q15Year'], integer: true, min: 1, max: 999, showIf: 'pap.q15=1' },
-  { id: 'pap.sigConsent', type: 'signature', keys: ['pap.sigConsent'], required: true },
 ];
 
 const staffRules: Rule[] = [

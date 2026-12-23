@@ -52,7 +52,7 @@ for (const q of [...HPV_QUESTIONS, ...PAP_QUESTIONS, ...ADULT_BEHAVIORS, ...HP_L
 }
 
 labels('hpv.', {
-  sigConsent: '受檢者同意簽名', nationality: '國籍', van: '抹片車或社區巡迴服務', pay: '支付方式',
+  nationality: '國籍', van: '抹片車或社區巡迴服務', pay: '支付方式',
   redo: '無法判讀重做', schedule: '時程代碼', collectOrg: '採檢醫療機構代碼',
   sigCollector: '檢體取樣醫事人員簽名', collectorRole: '檢體取樣醫事人員身分別', withPap: '本次是否同時進行抹片檢查',
   purpose: '做 HPV 檢查目的', lab: '檢驗實驗室名稱及代碼', specimenNo: '檢體編號', reagent: '檢驗試劑',
@@ -72,7 +72,7 @@ options('hpv.', {
 });
 
 labels('pap.', {
-  q15Year: 'HPV 疫苗接種年份（民國年）', sigConsent: '受檢者同意簽名', nationality: '國籍',
+  q15Year: 'HPV 疫苗接種年份（民國年）', nationality: '國籍',
   van: '抹片車或社區巡迴服務', pay: '支付方式', redo: '難判重做', schedule: '時程代碼', chartNo: '病歷號',
   doubleCervix: '雙子宮頸', collectOrgName: '抹片檢體取樣機構名稱', collectOrgCode: '抹片檢體取樣機構代碼',
   sigCollector: '抹片檢體取樣醫事人員簽名', collectorRole: '抹片檢體取樣人員身分別',
@@ -99,7 +99,7 @@ options('pap.', {
 });
 
 labels('oral.', {
-  betel: '嚼檳榔習慣', smoke: '吸菸習慣', symptom: '口腔症狀', sigConsent: '受檢者同意簽名',
+  betel: '嚼檳榔習慣', smoke: '吸菸習慣', symptom: '口腔症狀',
   pay: '支付方式', site: '篩檢地點', dept: '檢查醫師科別', clinic: '檢查醫療院所名稱及代碼',
   result: '初檢結果／轉介原因', resultOther: '其他轉介原因', mapMarks: '口腔黏膜初檢異常部位標示圖',
   sigDoctor: '檢查醫師簽名', license: '醫師執業執照號碼', referHospital: '轉診確診醫院', referDoctor: '轉診醫師',
@@ -125,7 +125,7 @@ labels('hp.', {
   endoYearU: '胃鏡檢查年份不詳', ppi: '近一個月內使用潰瘍／胃食道逆流特效藥', allergy: '藥物過敏',
   allergyDrug: '過敏藥物名稱', meds: '最近三個月是否服用指定藥物', medList: '服用藥物種類',
   antiplatelet: '抗血小板藥物', antiplateletOther: '其他抗血小板藥物', anticoag: '抗凝血劑',
-  anticoagOther: '其他抗凝血劑', dm: '糖尿病用藥', sigConsent: '受檢者同意簽名',
+  anticoagOther: '其他抗凝血劑', dm: '糖尿病用藥',
   pay: '支付方式', unit: '採檢單位名稱', unitCode: '採檢醫事機構代碼',
 });
 const G = HP_OPTIONS;
@@ -154,7 +154,7 @@ date('hp.visit2', '第二次門診日期');
 labels('fit.', {
   smoke: '吸菸史', smokeAge: '開始吸菸年齡（歲）', famCrc: '大腸直腸癌家族史', famCa: '其他癌症家族史',
   symptom: '腸道不適症狀', annexConsent: '是否同意填答家族史及吸菸習慣附表', smokeHabit: '附表－吸菸習慣',
-  quitAge: '戒菸年齡（歲）', sigAnnex: '附表－受檢者本人簽名', sigConsent: '受檢者同意簽名',
+  quitAge: '戒菸年齡（歲）',
   pay: '支付方式', site: '篩檢地點', clinic: '檢查醫療院所名稱及代碼', lab: '檢驗機構／醫療院所名稱及代碼',
   result: '糞便潛血檢驗結果', value: '糞便潛血檢驗數值', reagent: '定量試劑商品名稱', reagentOther: '其他定量試劑名稱',
   followed: '檢查後三個月內是否接受後續確診', noReason: '未接受確診理由', noReasonOther: '其他未確診理由',
@@ -235,9 +235,9 @@ labels('labor.', {
   drinkType: '最常喝的酒類', drinkBottles: '每次喝幾瓶',
   uploadConsent: '是否同意個人自費資料蒐集處理及利用', uploadYearsMode: '自起算日起涵蓋資料的期間',
   uploadYears: '自訂涵蓋資料年數', uploadUseMode: '自簽署日起提供健保署的利用期間', uploadUseYears: '自訂利用年數',
-  uploadCloud: '另同意提供至健保醫療資訊雲端查詢系統', uploadSignature: '資料上傳同意書本人簽名',
+  uploadCloud: '另同意提供至健保醫療資訊雲端查詢系統',
   uploadHasRepresentative: '是否有法定代理人', uploadRepresentativeName: '法定代理人姓名',
-  uploadRepresentativeIdNo: '法定代理人身分證號／證件號', uploadRepresentativeSignature: '資料上傳同意書法定代理人簽名',
+  uploadRepresentativeIdNo: '法定代理人身分證號／證件號',
 });
 date('labor.hired', '受僱日期');
 date('labor.exam', '檢查日期');

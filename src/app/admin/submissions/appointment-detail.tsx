@@ -9,7 +9,8 @@ import { formatDateTime } from '@/lib/time';
 import adminStyles from '../admin.module.css';
 import { SubmissionStatusBadge } from '../ui';
 import { AppointmentConfirm } from './appointment-confirm';
-import { PublicSubmissionContent } from './public-submission-content';
+import { listEvents } from '@/lib/submissions/service';
+import { AppointmentIntakeEditor } from './public-data-editor';
 import styles from './submissions.module.css';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,17 +23,29 @@ const STATUS_LABELS = {
 
 export async function AppointmentDetail({ id }: { id: string }) {
   if (!UUID.test(id)) notFound();
-  await requireUser();
+  const user = await requireUser();
   const appointment = await getAppointment(id);
   if (!appointment) notFound();
 
   const { submission, status, confirmationBlock } = appointment;
+  const lastEdit = submission ? (await listEvents(submission.id)).findLast((event) => event.action === 'edited') : undefined;
   const fields = [
     ['預約日期', appointment.appointmentDate.replaceAll('-', '/')],
     ['健檢套餐', APPOINTMENT_PACKAGES[appointment.packageCode]],
     ['出生日期', appointment.birthDate.replaceAll('-', '/')],
     ['預約送出', formatDateTime(appointment.createdAt)],
   ];
+
+  const actions = status !== 'cancelled' && (submission || status === 'pending') && (
+    <div className={styles.appointmentActions}>
+      {submission && submission.status !== 'voided' && (
+        <PrintDocumentButton className="btn btn--ghost" href={`/admin/submissions/${submission.id}/print`}>
+          列印 / 另存原樣 PDF
+        </PrintDocumentButton>
+      )}
+      {status === 'pending' && <AppointmentConfirm id={id} blocked={confirmationBlock !== null} />}
+    </div>
+  );
 
   return (
     <>
@@ -84,9 +97,18 @@ export async function AppointmentDetail({ id }: { id: string }) {
               <p className={styles.appointmentIntakeStatus}>
                 <SubmissionStatusBadge status={submission.status} />
                 <span>民眾送出 {formatDateTime(submission.publicSubmittedAt)}</span>
+                {lastEdit && <span>管理者修改民眾資料 {formatDateTime(lastEdit.createdAt)}（{lastEdit.actorName ?? '—'}）</span>}
               </p>
             </section>
-            <PublicSubmissionContent formId="labor" values={submission.publicData} />
+            <AppointmentIntakeEditor
+              key={`${submission.id}-${submission.status}-${submission.version}`}
+              id={submission.id}
+              version={submission.version}
+              values={submission.publicData}
+              canEdit={user.role !== 'staff' && status === 'pending' && submission.status === 'submitted'}
+            >
+              {actions}
+            </AppointmentIntakeEditor>
           </>
         ) : (
           <section className={`${adminStyles.card} ${styles.appointmentCard}`} aria-labelledby="appointment-intake">
@@ -94,17 +116,7 @@ export async function AppointmentDetail({ id }: { id: string }) {
             <p>尚未收到勞工健康檢查表。</p>
           </section>
         )}
-
-        {status !== 'cancelled' && (submission || status === 'pending') && (
-          <div className={styles.appointmentActions}>
-            {submission && submission.status !== 'voided' && (
-              <PrintDocumentButton className="btn btn--ghost" href={`/admin/submissions/${submission.id}/print`}>
-                列印 / 另存原樣 PDF
-              </PrintDocumentButton>
-            )}
-            {status === 'pending' && <AppointmentConfirm id={id} blocked={confirmationBlock !== null} />}
-          </div>
-        )}
+        {!submission && actions}
       </div>
     </>
   );

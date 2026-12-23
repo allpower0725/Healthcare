@@ -14,9 +14,9 @@ import { missingStarred, sanitize } from '@/lib/forms/engine';
 import type { StaffActionResult } from '@/lib/submissions/service';
 import { getFormUi } from '@/forms/registry';
 import styles from '../submissions.module.css';
-import { completeAction, reopenAction, restoreAction, saveStaff, voidAction } from './actions';
+import { completeAction, reopenAction, restoreAction, savePublic, saveStaff, voidAction } from './actions';
 import { BeforeLeaveContext } from '../submission-modal';
-import { PublicSubmissionContent } from '../public-submission-content';
+import { confirmDiscard, PublicDataEditor } from '../public-data-editor';
 
 type Props = {
   id: string;
@@ -28,6 +28,8 @@ type Props = {
   staffData: FormValues;
   printHref: string;
   completedNote: string | null;
+  /** 管理者，且案件待院所確認 */
+  canEditPublic: boolean;
 };
 
 const ERRORS: Record<string, string> = {
@@ -56,6 +58,8 @@ export function SubmissionEditor(props: Props) {
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editingPublic, setEditingPublic] = useState(false);
+  const publicDirty = useRef(false);
   const showModal = useResultModal();
   const router = useRouter();
 
@@ -120,9 +124,17 @@ export function SubmissionEditor(props: Props) {
 
   useEffect(() => {
     if (!beforeLeave) return;
-    beforeLeave.current = flush;
+    beforeLeave.current = async () => confirmDiscard(publicDirty) && flush();
     return () => { beforeLeave.current = null; };
   });
+
+  /** 先存好院所區再存民眾資料，兩者共用同一個版本號 */
+  async function savePublicValues(values: FormValues) {
+    if (!(await flush())) return null;
+    const result = await savePublic(props.id, version.current, values);
+    if (result.ok) version.current = result.version;
+    return result;
+  }
 
   async function print() {
     setBusy(true);
@@ -245,7 +257,8 @@ export function SubmissionEditor(props: Props) {
       </div>
 
       <div className={`ppf ${styles.formArea}`}>
-        <PublicSubmissionContent formId={props.formId} values={props.publicData} />
+        <PublicDataEditor id={props.id} formId={props.formId} values={props.publicData} canEdit={props.canEditPublic}
+          editing={editingPublic} onEditingChange={setEditingPublic} dirty={publicDirty} save={savePublicValues} />
 
         <section className="staff" aria-labelledby="staff-title">
           <header className="staff__head">
@@ -279,6 +292,8 @@ export function SubmissionEditor(props: Props) {
             </p>
           )}
 
+          {editingPublic && <p className="notice">請先儲存或取消上方民眾資料的修改，再確認送出、作廢或列印。</p>}
+
           {/* 填完院所區就在這裡送出 */}
           <div className="staff__actions">
             <div className="staff__buttons">
@@ -291,14 +306,14 @@ export function SubmissionEditor(props: Props) {
                 <button
                   type="button"
                   className="btn btn--danger"
-                  disabled={busy}
+                  disabled={busy || editingPublic}
                   onClick={() => void act(voidAction, '確定要作廢這筆資料嗎？作廢後列表預設不顯示，之後仍可復原。', '這筆資料已作廢。')}
                 >
                   作廢
                 </button>
               )}
               {props.status === 'submitted' && (
-                <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void complete()}>
+                <button type="button" className="btn btn--primary" disabled={busy || editingPublic} onClick={() => void complete()}>
                   確認送出
                 </button>
               )}
@@ -315,7 +330,7 @@ export function SubmissionEditor(props: Props) {
                   <button
                     type="button"
                     className="btn btn--ghost"
-                    disabled={busy}
+                    disabled={busy || editingPublic}
                     onClick={() =>
                       void act(reopenAction, '取消送出後，院所區可以再修改，民眾也可以退回修改。確定要取消送出嗎？', '已取消送出，這份表單可再次修改。')
                     }
@@ -328,13 +343,13 @@ export function SubmissionEditor(props: Props) {
                 <button
                   type="button"
                   className="btn btn--ghost"
-                  disabled={busy}
+                  disabled={busy || editingPublic}
                   onClick={() => void act(restoreAction, '確定要復原這筆資料嗎？', '這筆資料已復原。')}
                 >
                   復原
                 </button>
               )}
-              <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void print()}>
+              <button type="button" className="btn btn--primary" disabled={busy || editingPublic} onClick={() => void print()}>
                 列印 / 另存原樣 PDF
               </button>
             </div>

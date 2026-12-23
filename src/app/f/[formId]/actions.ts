@@ -55,7 +55,11 @@ export async function returnForm(submissionId: string, captchaToken?: CaptchaPro
   if (!token || !UUID.test(submissionId)) return { ok: false as const, reason: 'not_found' as const };
   const verification = await verifyRecaptcha(PUBLIC_CAPTCHA_ACTIONS.return, captchaToken);
   if (!verification.ok) return verification;
-  return returnToPublic(submissionId, token);
+  const result = await returnToPublic(submissionId, token);
+  if (!result.ok) return result;
+  // 送出後管理者可能修改過內容；以伺服器目前的資料繼續修改，不用裝置上的舊內容蓋回。
+  const row = await getDeviceSubmission(submissionId, token);
+  return row ? { ok: true as const, publicData: row.publicData } : { ok: false as const, reason: 'not_found' as const };
 }
 
 export type DeviceSubmission = { id: string; status: SubmissionStatus; publicData: FormValues; submittedAt: string } | null;

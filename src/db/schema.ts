@@ -141,6 +141,7 @@ export const SUBMISSION_ACTIONS = [
   'reopened',
   'voided',
   'restored',
+  'edited',
 ] as const;
 export type SubmissionAction = (typeof SUBMISSION_ACTIONS)[number];
 
@@ -193,7 +194,7 @@ export const submissions = healCare.table(
   ],
 ).enableRLS();
 
-/** 送出、退回修改、確認送出、取消送出、作廢、復原的紀錄；民眾操作時 actor_id 為 NULL */
+/** 送出、退回修改、確認送出、取消送出、作廢、復原、管理者修改民眾資料的紀錄；民眾操作時 actor_id 為 NULL */
 export const submissionEvents = healCare.table(
   'submission_events',
   {
@@ -208,7 +209,7 @@ export const submissionEvents = healCare.table(
   (t) => [
     check(
       'submission_events_action_check',
-      sql`${t.action} in ('submitted', 'returned', 'resubmitted', 'completed', 'reopened', 'voided', 'restored')`,
+      sql`${t.action} in ('submitted', 'returned', 'resubmitted', 'completed', 'reopened', 'voided', 'restored', 'edited')`,
     ),
     index('submission_events_submission_idx').on(t.submissionId),
   ],

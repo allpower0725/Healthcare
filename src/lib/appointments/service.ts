@@ -60,6 +60,7 @@ export async function getAppointment(id: string, now = new Date()) {
     submission: {
       id: submissions.id,
       status: submissions.status,
+      version: submissions.version,
       publicData: submissions.publicData,
       publicSubmittedAt: submissions.publicSubmittedAt,
     },

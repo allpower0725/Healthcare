@@ -1,5 +1,13 @@
 # 共用資料契約異動紀錄
 
+## 2026-12-23 管理者可在院所確認前修改民眾填寫的資料
+
+- 案件為 `submitted`（待院所確認）時，後台「管理者」與「最高管理者」可修改 `public_data`；民眾修改中、已完成及已作廢不可修改。預約附的勞工健檢表須預約也在待院所確認。
+- `submission_events.action` 新增代碼 `edited`（管理者修改民眾資料），`actor_id` 為修改人員。migration `0002_submission_edited_event` 只放寬檢查條件，不改既有資料；舊的七個代碼意義不變。讀取操作紀錄的程式須能處理新代碼。
+- 修改時 `status` 與 `public_submitted_at` 不變，`version` 加 1、`updated_at` 更新，`name`、`birth_date` 隨內容同步。證件種類與號碼固定；預約附的勞工表另固定姓名與出生日期。相依應用程式不可再假設 `submitted` 期間 `public_data` 不會改變，應以 `version` 或 `updated_at` 判斷。
+- 沿用民眾送出的檢查規則；舊案件原本就缺少、且這次沒有改到的題目不擋，因此仍可能缺少後來新增的必填 key。實際修改後會移除已停用的 key（含舊電子簽名），紙本須重新簽名；沒有實際異動時不寫入。
+- key、選項、表單代號與狀態不變，精簡字典無須異動。
+
 ## 2026-12-23 民眾填寫畫面移除簽名
 
 - 民眾填寫的表單不再電子簽名，改於列印後在紙本簽名欄手寫。`public_data` 自本次起不再寫入八個 key：`hpv.sigConsent`、`pap.sigConsent`、`oral.sigConsent`、`hp.sigConsent`、`fit.sigConsent`、`fit.sigAnnex`、`labor.uploadSignature`、`labor.uploadRepresentativeSignature`。舊值為 PNG data URL，新值為「沒有此 key」；這些 key 不改作其他意義，並自精簡字典移除。

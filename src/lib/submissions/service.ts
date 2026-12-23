@@ -21,6 +21,7 @@ import type { FormId } from '@/lib/forms/catalog';
 import { getFormDef } from '@/lib/forms/defs';
 import { sanitize, validateRules } from '@/lib/forms/engine';
 import { rocToIso } from '@/lib/forms/format';
+import { publicEditErrors } from '@/lib/forms/public-edit';
 import { formStatus } from '@/lib/forms/settings';
 import { PAGE_SIZE, SUBMISSION_LIST_FORMS, type SubmissionListFormId, type SubmissionQuery } from './query';
 
@@ -306,6 +307,52 @@ export async function saveStaffData(actorId: string, id: string, version: number
       })
       .where(eq(submissions.id, id))
       .returning({ version: submissions.version });
+    return { ok: true, version: updated.version } as const;
+  });
+}
+
+export type PublicEditResult = StaffActionResult | { ok: false; reason: 'invalid'; errors: Record<string, string> };
+
+/**
+ * 管理者修改民眾填寫內容：只限待院所確認（submitted）的案件，狀態與民眾送出時間不變。
+ * 證件種類與號碼固定；預約附的勞工表須待院所確認，且姓名、生日須與預約一致，所以一併固定。
+ */
+export async function savePublicData(actorId: string, id: string, version: number, raw: unknown, now = new Date()): Promise<PublicEditResult> {
+  return db.transaction(async (tx) => {
+    const [actor] = await tx.select({ role: users.role, status: users.status }).from(users).where(eq(users.id, actorId)).for('share');
+    if (!actor || actor.status !== 'active' || actor.role === 'staff') return { ok: false, reason: 'forbidden' } as const;
+    // 與確認預約、民眾修改相同，先鎖預約再鎖表單，避免互相等待。
+    const [booking] = await tx.select({ status: appointments.status }).from(appointments).where(eq(appointments.submissionId, id)).for('update');
+    const row = await lockRow(tx, id);
+    if (!row) return { ok: false, reason: 'not_found' } as const;
+    if (row.status !== 'submitted' || (booking && booking.status !== 'pending')) return { ok: false, reason: 'invalid_status' } as const;
+    if (row.version !== version) return { ok: false, reason: 'conflict' } as const;
+    const def = getFormDef(row.formId);
+    if (!def) return { ok: false, reason: 'not_found' } as const;
+
+    const fixed = ['profile.idType', ...(booking ? ['profile.name', 'profile.birthY', 'profile.birthM', 'profile.birthD'] : [])];
+    const values = {
+      ...sanitize(def, 'public', raw),
+      ...Object.fromEntries(fixed.map((key) => [key, row.publicData[key] ?? ''])),
+      'profile.idNo': row.idNo,
+    };
+    // 沒有實際異動時不寫入，保留原資料（含舊案件的簽名）與操作紀錄。
+    if (samePublicData(row, values)) return { ok: true, version: row.version } as const;
+    const errors = publicEditErrors(def, row.publicData, values, now);
+    if (Object.keys(errors).length > 0) return { ok: false, reason: 'invalid', errors } as const;
+
+    const [updated] = await tx
+      .update(submissions)
+      .set({
+        ...indexFields(values),
+        publicData: values,
+        // 只清除因此不再適用的院所欄位
+        staffData: Object.keys(row.staffData).length ? sanitize(def, 'staff', row.staffData, values) : row.staffData,
+        version: row.version + 1,
+      })
+      .where(eq(submissions.id, id))
+      .returning({ version: submissions.version });
+    await logEvent(tx, id, 'edited', actorId);
     return { ok: true, version: updated.version } as const;
   });
 }

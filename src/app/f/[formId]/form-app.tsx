@@ -395,7 +395,8 @@ export function FormApp({
         return withCaptchaRequest(captcha, PUBLIC_CAPTCHA_ACTIONS.return, captchaToken => returnForm(sent.id, captchaToken));
       });
       if (result.ok) {
-        const values = prepareDraft?.(latest.current) ?? latest.current;
+        const current = { ...result.publicData, 'profile.idNo': owner!, 'profile.idType': idType };
+        const values = prepareDraft?.(current) ?? current;
         replace(values);
         setSentState({ ...sent, status: 'returned' });
         persist(values);
@@ -430,12 +431,14 @@ export function FormApp({
       if (cancelled || generation !== statusGeneration.current || sentRef.current?.id !== sentId) return;
       if (remote === undefined) return;
       if (remote === null) return;
+      // 院所可能修改過內容，檢視時以伺服器為準
+      if (remote.status !== 'returned') replace({ ...remote.publicData, 'profile.idType': idType });
       setSentState({ id: sentId, status: remote.status, submittedAt: remote.submittedAt });
     };
     void refresh();
     window.addEventListener('focus', refresh);
     return () => { cancelled = true; window.removeEventListener('focus', refresh); };
-  }, [phase, sentId, formId]);
+  }, [phase, sentId, formId, idType, replace]);
 
   /* ---------- 畫面 ---------- */
 

@@ -23,6 +23,7 @@ const EVENT_LABELS: Record<SubmissionAction, string> = {
   reopened: '取消送出',
   voided: '作廢',
   restored: '復原作廢',
+  edited: '管理者修改民眾資料',
 };
 
 type Params = Promise<{ id: string }>;
@@ -30,7 +31,7 @@ type Params = Promise<{ id: string }>;
 export async function SubmissionDetail({ params }: { params: Params }) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  await requireUser();
+  const user = await requireUser();
 
   const submission = await getSubmission(id);
   if (!submission || submission.appointmentId) notFound();
@@ -109,6 +110,7 @@ export async function SubmissionDetail({ params }: { params: Params }) {
         staffData={staffData}
         printHref={`/admin/submissions/${submission.id}/print`}
         completedNote={completedNote}
+        canEditPublic={user.role !== 'staff' && submission.status === 'submitted'}
       />
 
       <section className={styles.history} aria-labelledby="history-title">

@@ -1,0 +1,2 @@
+ALTER TABLE "heal_care"."submission_events" DROP CONSTRAINT "submission_events_action_check";--> statement-breakpoint
+ALTER TABLE "heal_care"."submission_events" ADD CONSTRAINT "submission_events_action_check" CHECK ("heal_care"."submission_events"."action" in ('submitted', 'returned', 'resubmitted', 'completed', 'reopened', 'voided', 'restored', 'edited'));

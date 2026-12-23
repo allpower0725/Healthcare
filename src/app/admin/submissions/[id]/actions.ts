@@ -4,8 +4,10 @@ import type { FormValues } from '@/db/schema';
 import { requireUser } from '@/lib/auth/dal';
 import {
   completeSubmission,
+  type PublicEditResult,
   reopenSubmission,
   restoreSubmission,
+  savePublicData,
   saveStaffData,
   type StaffActionResult,
   voidSubmission,
@@ -21,6 +23,13 @@ export async function saveStaff(id: string, version: number, values: FormValues)
   const user = await requireUser();
   if (!UUID.test(id)) return NOT_FOUND;
   return saveStaffData(user.id, id, version, values);
+}
+
+/** 管理者修改民眾填寫內容；角色與案件狀態由 service 檢查 */
+export async function savePublic(id: string, version: number, values: FormValues): Promise<PublicEditResult> {
+  const user = await requireUser();
+  if (typeof id !== 'string' || !UUID.test(id)) return { ok: false, reason: 'not_found' };
+  return savePublicData(user.id, id, version, values);
 }
 
 /** 確認送出：一併存入院所區並鎖定 */

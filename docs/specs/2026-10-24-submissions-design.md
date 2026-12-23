@@ -35,7 +35,7 @@
 
 - 後台首頁改為「表單管理」（`/`、`/admin` 都導向 `/admin/forms`），上方提醒待院所填寫的表單與待審核的使用申請。
 - 「表單資料」列表（第 6 項改名「協同完成」並加上排序、複合篩選）：送出時間、表單、狀態、姓名、身分證號、重複提示。
-- 單筆頁：狀態與操作按鈕、民眾填寫內容（唯讀）、院所填寫區（自動暫存、以 `version` 防止同時編輯互相覆蓋）。
+- 單筆頁：狀態與操作按鈕、民眾填寫內容（唯讀；2026-12-23 起管理者可在「待院所確認」時修改，見 `docs/data/changes.md`）、院所填寫區（自動暫存、以 `version` 防止同時編輯互相覆蓋）。
 - 院所區預設值沿用原表單：例如 HPV 國籍依身分證格式預選、支付方式預防保健、採檢醫療機構帶入本院醫事機構代碼 **1536151042**、採檢日期今天；檢驗實驗室（2026-12-08 起改填名稱及代碼）預設「聯合醫事檢驗所 健保代號:JY03290030」，無法判讀重做不預選。
 - 確認送出前檢查標＊欄位，缺漏時列出並詢問是否仍要送出（不強制）。
 - 列印頁只在 `completed` 提供，依原表單格式輸出 A4。
@@ -80,7 +80,7 @@ CREATE TABLE submission_events (
   id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   submission_id  uuid NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
   action         text NOT NULL CHECK (action IN
-                   ('submitted','returned','resubmitted','completed','reopened','voided','restored')),
+                   ('submitted','returned','resubmitted','completed','reopened','voided','restored','edited')),
   actor_id       uuid REFERENCES users(id) ON DELETE SET NULL,
   created_at     timestamptz NOT NULL DEFAULT now()
 );

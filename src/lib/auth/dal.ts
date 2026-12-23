@@ -32,6 +32,13 @@ export async function requireManager() {
   return user;
 }
 
+/** 只有最高管理者 */
+export async function requireSuperadmin() {
+  const user = await requireUser();
+  if (user.role !== 'superadmin') redirect(ADMIN_HOME);
+  return user;
+}
+
 /** 綁定頁：只有帳密驗證通過、尚未綁定的最高管理者能進入 */
 export async function requireBindSession() {
   const current = await getSession();

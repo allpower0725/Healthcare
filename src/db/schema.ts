@@ -302,3 +302,30 @@ export const appointmentAttemptLimits = healCare.table(
   },
   (t) => [index('appointment_attempt_limits_expiry_idx').on(t.expiresAt)],
 ).enableRLS();
+
+export const SYSTEM_RESET_ACTIONS = ['exported', 'cleared'] as const;
+/** 各資料表的筆數 */
+export type SystemResetCounts = Record<'submissions' | 'submission_events' | 'appointments' | 'appointment_notices', number>;
+
+/** 系統設置的下載與清空紀錄；不含民眾資料，清空時保留。 */
+export const systemResetEvents = healCare.table(
+  'system_reset_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    action: text('action', { enum: SYSTEM_RESET_ACTIONS }).notNull(),
+    actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+    /** 操作當時的姓名，帳號移除後仍可追查 */
+    actorName: text('actor_name').notNull(),
+    fileName: text('file_name').notNull(),
+    /** 整個 SQL 檔的 SHA-256，用來核對選回的檔案 */
+    fileSha256: text('file_sha256').notNull(),
+    /** 只計算資料內容，用來判斷下載後是否有異動 */
+    dataSha256: text('data_sha256').notNull(),
+    counts: jsonb('counts').$type<SystemResetCounts>().notNull(),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    check('system_reset_events_action_check', sql`${t.action} in ('exported', 'cleared')`),
+    index('system_reset_events_created_idx').on(t.createdAt.desc()),
+  ],
+).enableRLS();

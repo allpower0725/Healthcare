@@ -53,6 +53,7 @@ async function Nav() {
         { href: ADMIN_HOME, label: '表單管理', icon: 'forms' },
         { href: '/admin/submissions', label: '協同完成', icon: 'docs' },
         ...(isManager ? [{ href: '/admin/users', label: '使用者管理', icon: 'users' as const, count: pending }] : []),
+        ...(user.role === 'superadmin' ? [{ href: '/admin/system', label: '系統設置', icon: 'system' as const }] : []),
       ]}
     />
   );

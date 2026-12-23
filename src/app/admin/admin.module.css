@@ -192,6 +192,27 @@
   }
 }
 
+/* 最高管理者有四個選項，中等寬度時收緊間距，避免登出鈕超出畫面 */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .topbarInner {
+    gap: 8px 12px;
+    padding: 8px 16px;
+  }
+  .nav {
+    gap: 0;
+    min-width: 0;
+  }
+  .navLink {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1000px) {
+  .navLink:not(.manualLink) svg {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .shell { --backbar-top: 0px; }
   .topbar {

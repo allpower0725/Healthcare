@@ -1,5 +1,12 @@
 # 共用資料契約異動紀錄
 
+## 2026-12-23 最高管理者可下載並清空全部表單資料
+
+- 後台新增「系統設置」。清空時 `submissions`、`submission_events`、`appointments`、`appointment_notices` 會在同一交易全部刪除；帳號與開放設定保留。相依應用程式須能處理既有案件整批消失，不可假設 `submissions.id` 永久存在。
+- 新增資料表 `system_reset_events`（migration `0003_system_reset_events`），記錄下載與清空的人員、時間、檔名、雜湊與筆數，不含民眾資料。不改既有資料表，也不改既有資料。
+- 下載的 SQL 可原樣寫回，案件編號、版本與時間不變；`submission_events.id` 清空後繼續遞增，不會重複使用。還原方式與 HIS 同步的影響見 [系統設置](../setup/system-reset.md)。
+- `submissions` 的欄位、key、選項、表單代號與狀態不變，精簡字典無須異動。
+
 ## 2026-12-23 管理者可在院所確認前修改民眾填寫的資料
 
 - 案件為 `submitted`（待院所確認）時，後台「管理者」與「最高管理者」可修改 `public_data`；民眾修改中、已完成及已作廢不可修改。預約附的勞工健檢表須預約也在待院所確認。

@@ -40,6 +40,13 @@ const ICONS = {
       />
     </svg>
   ),
+  system: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h9M19 7h1M4 17h1M11 17h9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="16" cy="7" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="8" cy="17" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  ),
 };
 
 export function NavLinks({ items }: { items: Item[] }) {

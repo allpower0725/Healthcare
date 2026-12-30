@@ -186,14 +186,14 @@
 
 /* ---------- 較窄的螢幕：主選單移到第二列 ---------- */
 
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .brand span {
     display: none;
   }
 }
 
-/* 最高管理者有四個選項，中等寬度時收緊間距，避免登出鈕超出畫面 */
-@media (min-width: 901px) and (max-width: 1180px) {
+/* 最高管理者有五個選項加操作手冊，中等寬度時收緊間距，避免登出鈕超出畫面 */
+@media (min-width: 901px) and (max-width: 1360px) {
   .topbarInner {
     gap: 8px 12px;
     padding: 8px 16px;
@@ -207,7 +207,10 @@
     padding: 0 8px;
   }
 }
-@media (min-width: 901px) and (max-width: 1000px) {
+@media (min-width: 901px) and (max-width: 1080px) {
+  .navLink {
+    padding: 0 6px;
+  }
   .navLink:not(.manualLink) svg {
     display: none;
   }

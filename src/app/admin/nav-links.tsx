@@ -74,6 +74,20 @@ export function NavLinks({ items }: { items: Item[] }) {
         );
       })}
       <a
+        className={styles.navLink}
+        href="/f/blank"
+        target="_blank"
+        rel="noopener"
+        aria-label="空白表單預覽（另開新分頁）"
+        title="空白表單預覽（另開新分頁）"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M7 8.5v-5h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 19 17h-2" />
+          <path d="M7 14h10v6.5H7z" />
+        </svg>
+        空白表單
+      </a>
+      <a
         className={`${styles.navLink} ${styles.manualLink}`}
         href="https://wjcch-healthcare.vercel.app/manual"
         target="_blank"

@@ -1,4 +1,4 @@
-// 由 scripts/generate-labor-upload-template.py 產生；座標與原始 PDF 相同。
+// 由 scripts/generate-labor-upload-template.py 產生；座標依原始 PDF，移除「、藥品、醫材」後重排的段落同步位移。
 export const LABOR_UPLOAD_PRINT_TEXT = [
   {
     "key": "profile.name",
@@ -38,8 +38,8 @@ export const LABOR_UPLOAD_PRINT_TEXT = [
   },
   {
     "key": "labor.uploadUseYears",
-    "x": 342.1,
-    "y": 286.25,
+    "x": 189.67,
+    "y": 286.2,
     "width": 20.9
   },
   {
@@ -119,19 +119,19 @@ export const LABOR_UPLOAD_PRINT_CHECKS = [
   {
     "key": "labor.uploadUseMode",
     "value": "permanent",
-    "x": 272.1,
-    "y": 286.25
+    "x": 118.48,
+    "y": 286.2
   },
   {
     "key": "labor.uploadUseMode",
     "value": "custom",
-    "x": 328.0,
-    "y": 286.25
+    "x": 175.33,
+    "y": 286.2
   },
   {
     "key": "labor.uploadCloud",
     "value": "1",
-    "x": 468.2,
-    "y": 322.25
+    "x": 329.66,
+    "y": 322.2
   }
 ] as const;

@@ -1,0 +1,80 @@
+.layout {
+  display: grid;
+  grid-template: "head head" auto "nav main" 1fr / 260px minmax(0, 1fr);
+  gap: 20px 24px;
+  max-width: 1160px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+}
+
+.head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+.head img { height: 32px; width: auto; }
+.head h1 { margin: 0; font-size: 1.4rem; }
+.head p { margin: .15rem 0 0; color: var(--muted); font-size: .9rem; }
+
+/* ---------- 表單清單：桌機在左側固定，手機改為兩欄 ---------- */
+.nav { grid-area: nav; min-width: 0; }
+.nav ul { position: sticky; top: 16px; display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: .92rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.item:hover { border-color: var(--primary-line); background: var(--primary-soft); }
+.item:focus-visible { outline: 3px solid var(--primary-ring); outline-offset: 2px; }
+.item[aria-current] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-strong); font-weight: 700; }
+.art { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--art-bg); }
+.art :is(svg, img) { display: block; width: 36px; height: auto; }
+
+/* ---------- 預覽 ---------- */
+.main { grid-area: main; min-width: 0; }
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.bar h2 { margin: 0; font-size: 1.1rem; }
+.bar p { margin: 0; color: var(--muted); font-size: .85rem; }
+.note { margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--primary-line); border-radius: var(--radius-sm); background: var(--primary-soft); font-size: .9rem; }
+.hint { margin: 12px 0; color: var(--muted); font-size: .85rem; }
+
+/* A4 紙張依可用寬度等比縮小，手機也能看到整頁；不支援時維持原尺寸並可橫向捲動。 */
+.sheets { container-type: inline-size; }
+.sheets > :global(.ps) { zoom: min(1, tan(atan2(100cqw, 210mm))); }
+
+@media (max-width: 860px) {
+  .layout { grid-template: "head" auto "nav" auto "main" 1fr / minmax(0, 1fr); gap: 14px; padding: 14px 12px 24px; }
+  .nav ul { position: static; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .item { height: 100%; min-height: 48px; padding: 4px 8px 4px 6px; gap: 8px; font-size: .85rem; }
+  .art { width: 34px; height: 34px; }
+  .art :is(svg, img) { width: 30px; }
+  .bar { padding: 10px 12px; }
+  .bar :global(.btn) { min-height: 44px; }
+}
+
+@media print {
+  .layout { display: block; max-width: none; min-height: 0; padding: 0; }
+  .head, .nav, .bar, .note, .hint { display: none; }
+  .sheets { container-type: normal; }
+  .sheets > :global(.ps) { zoom: 1; }
+}

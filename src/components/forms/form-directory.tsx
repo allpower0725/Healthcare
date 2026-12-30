@@ -2,26 +2,10 @@
 
 import { useId, useRef } from 'react';
 import { FormIllustration } from '@/components/brand/form-illustration';
-import { APPOINTMENT_CATEGORY, APPOINTMENT_NAME, APPOINTMENT_PUBLIC_PATH } from '@/lib/appointments/catalog';
-import { FORM_IDS, FORMS, type FormId } from '@/lib/forms/catalog';
+import { PUBLIC_ENTRIES, type PublicFormId } from '@/lib/forms/directory';
 import styles from './form-directory.module.css';
 
-export type PublicFormId = FormId | typeof APPOINTMENT_CATEGORY;
-
-const entries: { id: PublicFormId; href: string; name: string; description: string }[] = [
-  ...FORM_IDS.map((id) => ({
-    id,
-    href: `/f/${id}`,
-    name: FORMS[id].name,
-    description: FORMS[id].officialTitle,
-  })),
-  {
-    id: APPOINTMENT_CATEGORY,
-    href: APPOINTMENT_PUBLIC_PATH,
-    name: APPOINTMENT_NAME,
-    description: '選擇健檢日期與套餐，或查詢既有預約',
-  },
-];
+export type { PublicFormId };
 
 export function FormDirectory({ currentFormId }: { currentFormId: PublicFormId }) {
   const id = useId();
@@ -70,7 +54,7 @@ export function FormDirectory({ currentFormId }: { currentFormId: PublicFormId }
         </div>
 
         <ul className={styles.list} role="list">
-          {entries.filter((entry) => entry.id !== currentFormId).map(({ id, href, name, description }) => (
+          {PUBLIC_ENTRIES.filter((entry) => entry.id !== currentFormId).map(({ id, href, name, description }) => (
             <li key={id}>
               <a className={styles.link} href={href} target="_blank" rel="noopener noreferrer">
                 <span className={styles.art} aria-hidden="true"><FormIllustration formId={id} /></span>

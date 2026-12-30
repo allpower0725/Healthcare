@@ -33,7 +33,7 @@ const SHEET_STYLE = {
 const VALUE_FONT_SIZE = 11;
 
 /** 依 A4 向量底稿的重排座標套印；病歷號只印在紀錄頁右上角，資料上傳同意書頁不加。 */
-export function LaborPrint({ data }: { data: PrintData }) {
+export function LaborPrint({ data, blank = false }: { data: PrintData; blank?: boolean }) {
   return <div className="ps ps--labor">
     <section className="ps-page" aria-label={`${LABOR_PRINT_TITLE}（${HOSPITAL_NAME}）`}>
       <svg className="labor-print-wordmark" viewBox="0 0 596 842" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -63,6 +63,6 @@ export function LaborPrint({ data }: { data: PrintData }) {
         </svg>
       </div>
     </section>
-    <LaborUploadPrint data={data} />
+    <LaborUploadPrint data={data} blank={blank} />
   </div>;
 }

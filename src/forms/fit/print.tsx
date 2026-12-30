@@ -1,5 +1,5 @@
 // 糞便潛血檢查（依原紙本格式，A4）：第 1 頁檢查紀錄結果表單、第 2 頁衛教指引檢核表、
-// 第 3 頁大腸癌篩檢家族史及吸菸習慣資料表（附表五之六；吸菸或家族史任一項為「有」才列印）
+// 第 3 頁大腸癌篩檢家族史及吸菸習慣資料表（附表五之六；吸菸或家族史任一項為「有」才列印，空白表單一律附上）
 import { Fragment, type ReactNode } from 'react';
 import { MedicalRecordNo, type PrintData, printKit } from '@/components/forms/print-kit';
 import type { FormValues } from '@/db/schema';
@@ -17,7 +17,7 @@ const diag = (
   </td>
 );
 
-export function FitPrint({ data }: { data: PrintData }) {
+export function FitPrint({ data, blank = false }: { data: PrintData; blank?: boolean }) {
   const { Opt, Cb, Fill, Cells, Sign } = printKit(data);
   const val = (k: string) => (typeof data[k] === 'string' ? (data[k] as string) : '');
   /** 勾選方框＋代碼與文字 */
@@ -34,7 +34,7 @@ export function FitPrint({ data }: { data: PrintData }) {
       民國<Fill k={`${prefix}Y`} w="10mm" />年<Fill k={`${prefix}M`} w="7mm" />月<Fill k={`${prefix}D`} w="7mm" />日
     </>
   );
-  const annex = conditionsHold(FIT_ANNEX, data as FormValues);
+  const annex = blank || conditionsHold(FIT_ANNEX, data as FormValues);
   /**
    * 紙本的罹癌者：父母一格；其他家人三格，超過三位時列最年輕的三位（原表單附註）。
    * 其他癌症的每一位癌別跟著同一位的年紀印在上方同一欄。

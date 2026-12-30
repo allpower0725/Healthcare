@@ -9,8 +9,8 @@ import { OralPrint } from './oral/print';
 import { PapPrint } from './pap/print';
 import { LaborPrint } from './labor/print';
 
-/** 原樣紙本（7 張） */
-const FORM_PRINTS: Partial<Record<FormId, ComponentType<{ data: PrintData }>>> = {
+/** 原樣紙本（7 張）；blank 為空白表單，連同依答案才附上的頁面一起印出 */
+const FORM_PRINTS: Partial<Record<FormId, ComponentType<{ data: PrintData; blank?: boolean }>>> = {
   hpv: HpvPrint,
   pap: PapPrint,
   oral: OralPrint,

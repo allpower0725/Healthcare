@@ -35,9 +35,9 @@ function ConsentTerms({ name }: { name: string }) {
 
   return <div className="labor-consent__clauses">
     <h3>完整同意書與個人資料權利</h3>
-    <p className="labor-consent__document-title">個人自費檢驗（查）、藥品、醫材資料蒐集處理及利用同意書</p>
+    <p className="labor-consent__document-title">個人自費檢驗（查）資料蒐集處理及利用同意書</p>
     <Field rule="labor.uploadFrom" validateOnBlur={false}>
-      <p>本人 <strong>{name || '尚未填寫'}</strong> 同意{HOSPITAL_NAME}提供本人自 <strong><RocDate iso={from} /></strong> 起算 <strong>{coverage}</strong>內，於該機構接受自費檢驗（查）、藥品、醫材之個人資料，包括姓名、身分證字號、生日、性別、自費檢驗（查）結果、藥品及醫材等資料。</p>
+      <p>本人 <strong>{name || '尚未填寫'}</strong> 同意{HOSPITAL_NAME}提供本人自 <strong><RocDate iso={from} /></strong> 起算 <strong>{coverage}</strong>內，於該機構接受自費檢驗（查）之個人資料，包括姓名、身分證字號、生日、性別、自費檢驗（查）結果等資料。</p>
     </Field>
     <Field rule="labor.uploadSigned" validateOnBlur={false}>
       <p>上述資料自本同意書簽署日期 <strong><RocDate iso={signed} /></strong> 起算 <strong>{usePeriod}</strong>，提供予衛生福利部中央健康保險署（下稱健保署）載入本人之健康存摺。另經本人勾選同意時，亦提供至健保醫療資訊雲端查詢系統。上述資料得於本人醫療需要範圍內予以蒐集、處理或利用。</p>
@@ -51,7 +51,7 @@ export function LaborUploadConsent() {
   const { readOnly } = useFormContext();
   const consent = useText('labor.uploadConsent');
   const name = useText('profile.name');
-  return <StepCard title="資料上傳同意書" className="labor-consent" desc="同意後，您可在健康存摺查閱依本同意書提供的自費檢驗（查）、藥品及醫材資料。">
+  return <StepCard title="資料上傳同意書" className="labor-consent" desc="同意後，您可在健康存摺查閱依本同意書提供的自費檢驗（查）資料。">
     <div className="labor-consent__terms">
       <ConsentTerms name={name} />
       <div className="labor-consent__decision">

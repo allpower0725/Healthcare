@@ -49,6 +49,7 @@
 - 後台載入、篩選、切頁、儲存設定及狀態操作會顯示齒輪 loading 遮罩；自動暫存只顯示局部提示。
 - 前台首次送出、修改重送及退回修改共用伺服器 reCAPTCHA 驗證，檢查 token、動作、hostname 與分數，失敗保留答案。明確的伺服器讀取、驗證／送出及準備列印顯示共用齒輪 loading；IndexedDB 與背景狀態同步不顯示遮罩。共用實作與後續開發規則見 `AGENTS.md` 及 `docs/specs/2026-11-06-public-form-protection.md`。
 - 院內平板可把後台「加入主畫面」（iPad 用 Safari、Android 用 Chrome，按分享→加入主畫面），之後從圖示開啟就沒有網址列。設定在 `public/admin.webmanifest` 與 `src/lib/admin-app.ts`，圖示原檔為 `public/brand/app-icon.svg`；民眾表單頁不提供安裝。
+- 空白表單預覽 `/f/blank`（單一表單為 `/f/blank/{表單代號}`）免登入，可預覽所有項目的空白紙本並列印或另存 PDF；不讀取資料庫，附頁（糞便潛血附表、勞工資料上傳同意書）一律附上。預約健檢沒有專屬紙本，顯示勞工健康檢查表單。項目清單與前台「所有表單一覽」共用 `src/lib/forms/directory.ts`。
 - 7 張表單（人類乳突病毒、子宮頸抹片、口腔黏膜檢查、胃幽門螺旋桿菌、糞便潛血、成人預防保健、勞工健康檢查）皆已電子化。表單欄位定義在 `src/lib/forms/defs/`，畫面在 `src/forms/`，各表單的設計見 `docs/specs/`。
 - 勞工健康檢查網址為 `/f/labor`，新設定預設關閉，可至「表單管理」設定開放。手機填寫分六步，email 選填並共用；受僱日期、檢查日期及事業單位名稱放在作業經歷，目前工作先填、曾經工作只填最近一項。第六步為自費資料上傳同意書，同意與否必答，選同意才填期間、提供系統與法定代理人（2026-12-23 起手機不簽名，於紙本簽名）；姓名、生日及證件號直接帶入，兩處機構名稱固定烏日澄清醫院。不同意仍可完成健檢。後台核對問卷後確認完成，只可另填選填的病歷號（印在紀錄頁右上角），不另加其他院所欄位或簽名；勞工健檢紀錄維持單張 A4，同意者另附原樣同意書為第二頁，email 不新增到紙本。詳見 `docs/specs/2026-11-05-labor-upload-consent.md`。
 - 「預約健檢」在表單管理中提供獨立 QR code、開關、預約日期範圍、休診日與通知收件人。民眾由 `/f/labor-appointment` 查詢與預約。院所在「協同完成」核對日期和套餐後確認預約。選在職套餐須先提交健檢表。部署及 Gmail 設定見 [預約健檢通知設定](docs/setup/appointment-notifications.md)。
@@ -75,7 +76,7 @@
 
 需更新原稿時，先備妥 `預防保健表單電子檔/勞工健康檢查.pdf`，在 Python 環境安裝 `PyMuPDF==1.26.7`，從專案根目錄執行 `python scripts/generate-labor-template.py`，再檢查列印對位。底稿以 `<img>` 載入，無法繼承頁面 CSS；字型清單在產生器與 `print.css` 需保持一致。原 PDF 與暫存資料不納入 Git，產生的 SVG 與座標檔需一併提交。
 
-資料上傳同意書底稿由 `scripts/generate-labor-upload-template.py` 讀取規格所列的指定 PDF，產生 `public/forms/labor-upload-template.svg` 與 `src/forms/labor/upload-print-layout.ts`；原稿紅色正文完整保留。同意書使用既有 JSONB 的 `labor.upload*` 欄位，無須新增 migration。舊案缺少同意選擇時顯示尚未填寫，不推定為不同意；民眾再次修改送出時須完成新選擇，紙本重新列印後簽名。
+資料上傳同意書底稿由 `scripts/generate-labor-upload-template.py` 讀取規格所列的指定 PDF，產生 `public/forms/labor-upload-template.svg` 與 `src/forms/labor/upload-print-layout.ts`；除依院方指示移除「、藥品、醫材」並重排所在段落外，原稿紅色正文保留。同意書使用既有 JSONB 的 `labor.upload*` 欄位，無須新增 migration。舊案缺少同意選擇時顯示尚未填寫，不推定為不同意；民眾再次修改送出時須完成新選擇，紙本重新列印後簽名。
 
 目前本機與 Supabase 使用 `drizzle/heal-care/0000_heal_care_baseline.sql`，一次建立九張表與初始設定。原 `drizzle/0000`–`0008` 及 metadata 保留為舊庫歷史，不再用於新結構；不要混用兩套 journal。維護指令以 `MIGRATION_DATABASE_URL` 連線，DDL 以 `SET LOCAL ROLE healthcare` 執行，確保新增物件歸 `healthcare`；`npm run build` 不會套用 migration。搬移前整庫備份在 `.local/db-backups/2026-11-16-heal-care/`，核對紀錄在 `.local/database/copy-main.json`、`copy-test.json` 與 `verification.json`。
 
